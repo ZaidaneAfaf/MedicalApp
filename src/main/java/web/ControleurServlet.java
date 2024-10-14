@@ -1,7 +1,7 @@
 package web;
 
 import java.io.IOException;
-import dao.ProduitDaoImpl;
+
 import dao.UserDaoImpl;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -10,10 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import metier.entities.User;
 
 public class ControleurServlet extends HttpServlet {
-    @Override
-    public void init() throws ServletException {
-        new ProduitDaoImpl();
-    }
+    
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
