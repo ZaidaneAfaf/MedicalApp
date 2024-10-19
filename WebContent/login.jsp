@@ -9,16 +9,17 @@
     <div >
         <h3 >Login</h3>
         <form action="${pageContext.request.contextPath}/login" method="post">
-            <div >
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username"  required>
-            </div>
-            <div >
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password"  required>
-            </div>
-            <button type="submit" >Login</button>
-        </form>
+    <div class="form-group">
+        <label for="cin">CIN</label>
+        <input type="text" id="cin" name="cin" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Login</button>
+</form>
+
         
         <!-- Register link added under the login form -->
         <div >
