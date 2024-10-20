@@ -47,102 +47,59 @@ public class UserDaoImpl {
             return false;
         }
     }
+
     // Method to verify user credentials by checking all tables (using CIN)
-    public User verifyUser(String cin, String password) {
-        // Check patient table first
-        String sqlPatient = "SELECT * FROM patient WHERE cin = ? AND mot_de_passe = ?";
-        String sqlDoctor = "SELECT * FROM medecin WHERE cin = ? AND mot_de_passe = ?";
-        String sqlAdmin = "SELECT * FROM administrateur WHERE cin = ? AND mot_de_passe = ?";
+    public User verifyUser(String cin, String password) throws SQLException {
+        User user = verifyUserInTable(cin, password, "administrateur", "nom", "prenom", "mot_de_passe");
+        if (user != null) return user;
 
-        try {
-            // Check patient table
-            try (PreparedStatement ps = connection.prepareStatement(sqlPatient)) {
-                ps.setString(1, cin);
-                ps.setString(2, password);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        User user = new User();
-                        user.setId(rs.getInt("id"));
-                        user.setFirstName(rs.getString("nom"));
-                        user.setLastName(rs.getString("prenom"));
-                        user.setCin(rs.getString("cin"));
-                        return user;
-                    }
+        user = verifyUserInTable(cin, password, "patient", "nom", "prenom", "mot_de_passe");
+        if (user != null) return user;
+
+        user = verifyUserInTable(cin, password, "medecin", "nom", "prenom", "mot_de_passe");
+        return user;
+    }
+
+    private User verifyUserInTable(String cin, String password, String tableName, String firstNameColumn, String lastNameColumn, String passwordColumn) {
+        String sql = "SELECT * FROM " + tableName + " WHERE cin = ? AND " + passwordColumn + " = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cin);
+            ps.setString(2, password);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    User user = new User();
+                    user.setId(rs.getInt("id"));
+                    user.setFirstName(rs.getString(firstNameColumn));
+                    user.setLastName(rs.getString(lastNameColumn));
+                    user.setCin(rs.getString("cin"));
+                    return user;
                 }
             }
-
-            // Check doctor table
-            try (PreparedStatement ps = connection.prepareStatement(sqlDoctor)) {
-                ps.setString(1, cin);
-                ps.setString(2, password);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        User user = new User();
-                        user.setId(rs.getInt("id"));
-                        user.setFirstName(rs.getString("nom"));
-                        user.setLastName(rs.getString("prenom"));
-                        user.setCin(rs.getString("cin"));
-                        return user;
-                    }
-                }
-            }
-
-            // Check admin table
-            try (PreparedStatement ps = connection.prepareStatement(sqlAdmin)) {
-                ps.setString(1, cin);
-                ps.setString(2, password);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        User user = new User();
-                        user.setId(rs.getInt("id"));
-                        user.setFirstName(rs.getString("nom"));
-                        user.setLastName(rs.getString("prenom"));
-                        user.setCin(rs.getString("cin"));
-                        return user;
-                    }
-                }
-            }
-
         } catch (SQLException e) {
             e.printStackTrace();
         }
-
-        return null; // Return null if no user is found in any table
+        return null;
     }
 
     // Helper methods to check if user exists in the respective table
     public boolean isPatient(User user) {
-        String sql = "SELECT * FROM patient WHERE cin = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, user.getCin());
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next(); // If the result set has data, the user is a patient
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        return checkUserInTable(user, "patient");
     }
 
     public boolean isDoctor(User user) {
-        String sql = "SELECT * FROM medecin WHERE cin = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, user.getCin());
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next(); // If the result set has data, the user is a doctor
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        return checkUserInTable(user, "medecin");
     }
 
     public boolean isAdmin(User user) {
-        String sql = "SELECT * FROM administrateur WHERE cin = ?";
+        return checkUserInTable(user, "administrateur");
+    }
+
+    private boolean checkUserInTable(User user, String tableName) {
+        String sql = "SELECT * FROM " + tableName + " WHERE cin = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, user.getCin());
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next(); // If the result set has data, the user is an admin
+                return rs.next(); // If the result set has data, the user is in the specified table
             }
         } catch (SQLException e) {
             e.printStackTrace();

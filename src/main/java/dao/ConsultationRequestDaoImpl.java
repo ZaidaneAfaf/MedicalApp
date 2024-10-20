@@ -2,7 +2,12 @@ package dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import metier.entities.ConsultationRequest;
 
 public class ConsultationRequestDaoImpl {
     private Connection connection;
@@ -11,7 +16,84 @@ public class ConsultationRequestDaoImpl {
         this.connection = SingletonConnection.getConnection();
     }
 
-    // Method to add a new consultation request
+    public List<ConsultationRequest> getAllConsultationRequests() {
+        List<ConsultationRequest> requests = new ArrayList<>();
+        String sql = "SELECT dc.id, p.nom AS patientName, s.nom_service AS serviceName, dc.date_demande, dc.statut, dc.mutuelle " +
+                     "FROM demande_consultation dc " +
+                     "JOIN patient p ON dc.id_patient = p.id " +
+                     "JOIN service_medical s ON dc.id_service = s.id";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                ConsultationRequest request = new ConsultationRequest();
+                request.setId(rs.getInt("id"));
+                request.setPatientName(rs.getString("patientName"));
+                request.setServiceName(rs.getString("serviceName"));
+                request.setDateRequest(rs.getTimestamp("date_demande"));
+                request.setStatus(rs.getString("statut"));
+                request.setMutuelle(rs.getBoolean("mutuelle"));
+                requests.add(request);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return requests;
+    }
+
     
 
-}
+    public ConsultationRequest getConsultationRequestById(int id) {
+        ConsultationRequest request = null;
+        String sql = "SELECT dc.id, p.nom AS patientName, s.nom_service AS serviceName, dc.statut, dc.mutuelle " +
+                     "FROM demande_consultation dc " +
+                     "JOIN patient p ON dc.id_patient = p.id " +
+                     "JOIN service_medical s ON dc.id_service = s.id " +
+                     "WHERE dc.id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    request = new ConsultationRequest();
+                    request.setId(rs.getInt("id"));
+                    request.setPatientName(rs.getString("patientName"));
+                    request.setServiceName(rs.getString("serviceName"));
+                    request.setStatus(rs.getString("statut"));
+                    // Populate other fields if needed
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return request;
+    }
+
+    public boolean updateConsultationStatusById(int consultationId, String newStatus) {
+        String sql = "UPDATE demande_consultation SET statut = ? WHERE id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, newStatus);
+            ps.setInt(2, consultationId);
+
+            int rowsUpdated = ps.executeUpdate();
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+
+
+    }
+
+
+
+
+
+
+    
+
