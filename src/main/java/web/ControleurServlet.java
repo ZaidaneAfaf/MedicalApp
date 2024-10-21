@@ -15,40 +15,47 @@ import metier.entities.User;
 
 public class ControleurServlet extends HttpServlet {
 
-	@Override
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-	    String path = request.getServletPath();
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String path = request.getServletPath();
 
-	    // Existing path handlers...
-	    if (path.equals("/login.do")) {
-	        request.getRequestDispatcher("login.jsp").forward(request, response);
-	    } else if (path.equals("/register.do")) {
-	        request.getRequestDispatcher("register.jsp").forward(request, response);
-	    } else if (path.equals("/requestConsultation.do")) {
-	        request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
-	    } else if (path.equals("/manageConsultations.do")) {
-	        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-	        List<ConsultationRequest> requests = consultationDao.getAllConsultationRequests();
-	        request.setAttribute("consultationRequests", requests);
-	        request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
-	    } else if (path.equals("/viewConsultationDetails.do")) { // Handle viewing consultation details
-	        // Parse the ID from the request parameters
-	        int consultationId = Integer.parseInt(request.getParameter("id"));
+        // Existing path handlers...
+        if (path.equals("/login.do")) {
+            request.getRequestDispatcher("login.jsp").forward(request, response);
+        } else if (path.equals("/register.do")) {
+            request.getRequestDispatcher("register.jsp").forward(request, response);
+        } else if (path.equals("/requestConsultation.do")) {
+            request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
+        } else if (path.equals("/manageConsultations.do")) {
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            List<ConsultationRequest> requests = consultationDao.getAllConsultationRequests();
+            request.setAttribute("consultationRequests", requests);
+            request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
+        } else if (path.equals("/viewConsultationDetails.do")) {
+            // Handle viewing consultation details
+            int consultationId = Integer.parseInt(request.getParameter("id"));
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            ConsultationRequest consultationDetails = consultationDao.getConsultationRequestById(consultationId);
+            request.setAttribute("consultationDetails", consultationDetails);
+            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+        } else if (path.equals("/viewPatientConsultations.do")) {
+            // Handle viewing patient's consultations
+            User loggedInUser = (User) request.getSession().getAttribute("loggedUser");
 
-	        // Get the consultation details from the DAO using the ID
-	        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-	        ConsultationRequest consultationDetails = consultationDao.getConsultationRequestById(consultationId);
+            if (loggedInUser == null || !new UserDaoImpl().isPatient(loggedInUser)) {
+                response.sendRedirect("login.jsp");
+                return;
+            }
 
-	        // Set the consultation details in the request attribute to be used in JSP
-	        request.setAttribute("consultationDetails", consultationDetails);
-
-	        // Forward the request to the JSP page
-	        request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
-	    } else {
-	        response.sendError(HttpServletResponse.SC_NOT_FOUND, "The requested resource is not available.");
-	    }
-	}
-
+            // Fetch the patient's consultation requests using their ID
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            List<ConsultationRequest> patientRequests = consultationDao.getConsultationRequestsByPatientId(loggedInUser.getId());
+            request.setAttribute("consultationRequests", patientRequests);
+            request.getRequestDispatcher("patientConsultations.jsp").forward(request, response);
+        } else {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, "The requested resource is not available.");
+        }
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -149,8 +156,5 @@ public class ControleurServlet extends HttpServlet {
         request.setAttribute("consultationRequests", requests);
         request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
     }
-
-
-
 
 }

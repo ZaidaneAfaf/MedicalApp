@@ -23,6 +23,7 @@
     <url-pattern>/manageConsultations.do</url-pattern>
     <url-pattern>/viewConsultationDetails.do</url-pattern> <!-- Add this line -->
     <url-pattern>/updateConsultationStatus.do</url-pattern> <!-- Add this line -->
+    <url-pattern>/viewPatientConsultations.do</url-pattern>    
 </servlet-mapping>
 
 

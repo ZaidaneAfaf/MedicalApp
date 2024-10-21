@@ -70,7 +70,35 @@ public class ConsultationRequestDaoImpl {
         }
         return request;
     }
+    public List<ConsultationRequest> getConsultationRequestsByPatientId(int patientId) {
+        List<ConsultationRequest> requests = new ArrayList<>();
+        String sql = "SELECT dc.id, s.nom_service AS serviceName, dc.date_demande, dc.statut, dc.mutuelle " +
+                     "FROM demande_consultation dc " +
+                     "JOIN service_medical s ON dc.id_service = s.id " +
+                     "WHERE dc.id_patient = ?";
 
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, patientId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ConsultationRequest request = new ConsultationRequest();
+                    request.setId(rs.getInt("id"));
+                    request.setServiceName(rs.getString("serviceName"));
+                    request.setDateRequest(rs.getTimestamp("date_demande"));
+                    request.setStatus(rs.getString("statut"));
+                    request.setMutuelle(rs.getBoolean("mutuelle"));
+                    requests.add(request);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return requests;
+    }
+
+
+    
     public boolean updateConsultationStatusById(int consultationId, String newStatus) {
         String sql = "UPDATE demande_consultation SET statut = ? WHERE id = ?";
 
@@ -85,7 +113,6 @@ public class ConsultationRequestDaoImpl {
             return false;
         }
     }
-
 
 
     }

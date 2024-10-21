@@ -11,6 +11,7 @@
         <p>This is your home page as a patient.</p>
         <ul>
             <li><a href="consultMedicalRecord.jsp">Consult Medical Record</a></li>
+            <li><a href="viewPatientConsultations.do">View My Consultation Requests</a></li>
             <li><a href="requestConsultation.jsp">Request Consultation</a></li>
             <li><a href="payInvoice.jsp">Pay Invoice</a></li>
             <li><a href="logout.jsp">Logout</a></li>
