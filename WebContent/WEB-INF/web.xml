@@ -3,7 +3,7 @@
          xmlns="https://jakarta.ee/xml/ns/jakartaee" 
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
-  
+
   <display-name>S3</display-name>
   
   <!-- Define the servlet -->
@@ -13,19 +13,33 @@
   </servlet>
 
   <!-- Map the servlet to URLs -->
-<servlet-mapping>
+  <servlet-mapping>
     <servlet-name>ControleurServlet</servlet-name>
-    <url-pattern>/login</url-pattern>
-    <url-pattern>/register.do</url-pattern>
     <url-pattern>/login.do</url-pattern>
+    <url-pattern>/login</url-pattern>
+    <url-pattern>/register</url-pattern>
+    <url-pattern>/register.do</url-pattern>
     <url-pattern>/requestConsultation.do</url-pattern>
     <url-pattern>/submitConsultationRequest</url-pattern>
     <url-pattern>/manageConsultations.do</url-pattern>
-    <url-pattern>/viewConsultationDetails.do</url-pattern> <!-- Add this line -->
-    <url-pattern>/updateConsultationStatus.do</url-pattern> <!-- Add this line -->
-    <url-pattern>/viewPatientConsultations.do</url-pattern>    
-</servlet-mapping>
+    <url-pattern>/viewPatientConsultations.do</url-pattern>
+    <url-pattern>/viewConsultationDetails.do</url-pattern>
+    <url-pattern>/manageMedicalRecords.do</url-pattern>
+    <url-pattern>/createMedicalRecord.do</url-pattern> <!-- For the page where the admin selects a doctor -->
+    <url-pattern>/submitMedicalRecord.do</url-pattern> <!-- For handling the submission of the medical record -->
+    <url-pattern>/updateConsultationStatus.do</url-pattern> 
+  </servlet-mapping>
 
-
-
+  <!-- Add CORS filter -->
+ 
+  
+  <filter>
+    <filter-name>CORSFilter</filter-name>
+    <filter-class>web.CORSFilter</filter-class>
+</filter>
+<filter-mapping>
+    <filter-name>CORSFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
+  
 </web-app>

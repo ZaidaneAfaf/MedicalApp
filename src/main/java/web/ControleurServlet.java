@@ -4,14 +4,19 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 
+import com.google.gson.Gson;
+
 import dao.ConsultationRequestDaoImpl;
+import dao.MedicalRecordDaoImpl;
 import dao.UserDaoImpl;
+import metier.entities.ConsultationRequest;
+import metier.entities.Medecin;
+import metier.entities.MedecinDaoImpl;
+import metier.entities.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import metier.entities.ConsultationRequest;
-import metier.entities.User;
 
 public class ControleurServlet extends HttpServlet {
 
@@ -19,10 +24,9 @@ public class ControleurServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String path = request.getServletPath();
 
-        // Existing path handlers...
         if (path.equals("/login.do")) {
             request.getRequestDispatcher("login.jsp").forward(request, response);
-        } else if (path.equals("/register.do")) {
+        }  else if (path.equals("/register.do")) {
             request.getRequestDispatcher("register.jsp").forward(request, response);
         } else if (path.equals("/requestConsultation.do")) {
             request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
@@ -31,48 +35,178 @@ public class ControleurServlet extends HttpServlet {
             List<ConsultationRequest> requests = consultationDao.getAllConsultationRequests();
             request.setAttribute("consultationRequests", requests);
             request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
-        } else if (path.equals("/viewConsultationDetails.do")) {
+        } else if (path.equals("/viewPatientConsultations.do")) {
+            handleViewPatientConsultations(request, response);
+        } else if (path.equals("/manageMedicalRecords.do")) {
+            handleManageMedicalRecords(request, response);
+        } else if (path.equals("/createMedicalRecord.do")) {
+            handleCreateMedicalRecord(request, response);
+        }else if (path.equals("/viewConsultationDetails.do")) {
             // Handle viewing consultation details
             int consultationId = Integer.parseInt(request.getParameter("id"));
             ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
             ConsultationRequest consultationDetails = consultationDao.getConsultationRequestById(consultationId);
             request.setAttribute("consultationDetails", consultationDetails);
-            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
-        } else if (path.equals("/viewPatientConsultations.do")) {
-            // Handle viewing patient's consultations
-            User loggedInUser = (User) request.getSession().getAttribute("loggedUser");
-
-            if (loggedInUser == null || !new UserDaoImpl().isPatient(loggedInUser)) {
-                response.sendRedirect("login.jsp");
-                return;
-            }
-
-            // Fetch the patient's consultation requests using their ID
-            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-            List<ConsultationRequest> patientRequests = consultationDao.getConsultationRequestsByPatientId(loggedInUser.getId());
-            request.setAttribute("consultationRequests", patientRequests);
-            request.getRequestDispatcher("patientConsultations.jsp").forward(request, response);
-        } else {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "The requested resource is not available.");
-        }
+            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);}
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String path = request.getServletPath();
-        System.out.println("Session ID: " + request.getSession().getId());
-        System.out.println("User in session: " + request.getSession().getAttribute("loggedUser"));
 
         if (path.equals("/login")) {
             handleLogin(request, response);
-        } else if (path.equals("/register.do")) {
-            handleRegistration(request, response);
-        } else if (path.equals("/submitConsultationRequest")) {
+        }
+         else if (path.equals("/submitConsultationRequest")) {
             handleConsultationRequest(request, response);
         } else if (path.equals("/updateConsultationStatus.do")) {
             handleConsultationStatusUpdate(request, response);
+        } else if (path.equals("/submitMedicalRecord.do")) {
+            handleSubmitMedicalRecord(request, response);
+        }else if (path.equals("/register")) {
+            String cin = request.getParameter("cin");
+            String email = request.getParameter("email");
+            String password = request.getParameter("password");
+            String confirmPassword = request.getParameter("confirmPassword");
+            String firstName = request.getParameter("first_name");
+            String lastName = request.getParameter("last_name");
+            String phoneNumber = request.getParameter("phone_number");
+            String dateOfBirth = request.getParameter("date_of_birth");
+
+            // Input validation
+            if (cin == null || password == null || confirmPassword == null || email == null ||
+                firstName == null || lastName == null || phoneNumber == null || dateOfBirth == null) {
+                request.setAttribute("errorMessage", "All fields are required.");
+                request.getRequestDispatcher("register.jsp").forward(request, response);
+            } else if (!password.equals(confirmPassword)) {
+                request.setAttribute("errorMessage", "Passwords do not match.");
+                request.getRequestDispatcher("register.jsp").forward(request, response);
+            } else {
+                // Create a new user object and set its properties
+                User user = new User();
+                user.setCin(cin);
+                user.setPassword(password); // Remember to hash passwords for security in production
+                user.setEmail(email);
+                user.setFirstName(firstName);
+                user.setLastName(lastName);
+                user.setPhoneNumber(phoneNumber);
+                user.setDateOfBirth(dateOfBirth);
+
+                // Save the user as a patient
+                UserDaoImpl userDao = new UserDaoImpl();
+                boolean isUserAdded = userDao.addPatient(user);
+
+                if (isUserAdded) {
+                    request.setAttribute("successMessage", "Registration successful. Please log in.");
+                    request.getRequestDispatcher("registerSuccess.jsp").forward(request, response);
+                } else {
+                    request.setAttribute("errorMessage", "Email or CIN already exists or an error occurred.");
+                    request.getRequestDispatcher("register.jsp").forward(request, response);
+                }
+            }}
+ 
+
+    }
+
+    private void handleViewPatientConsultations(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        User loggedInUser = (User) request.getSession().getAttribute("loggedUser");
+
+        if (loggedInUser == null || !new UserDaoImpl().isPatient(loggedInUser)) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
+
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        List<ConsultationRequest> patientRequests = consultationDao.getConsultationRequestsByPatientId(loggedInUser.getId());
+
+        request.setAttribute("consultationRequests", patientRequests);
+        request.getRequestDispatcher("patientConsultations.jsp").forward(request, response);
+    }
+
+    private void handleManageMedicalRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        List<ConsultationRequest> validRequests = consultationDao.getValidConsultationRequests();
+
+        request.setAttribute("consultationRequests", validRequests);
+        request.getRequestDispatcher("manageMedicalRecords.jsp").forward(request, response);
+    }
+
+    private void handleCreateMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        try {
+            int consultationId = Integer.parseInt(request.getParameter("id"));
+            
+            // Fetch consultation request details to get patient ID and service ID
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            ConsultationRequest consultationRequest = consultationDao.getConsultationRequestById(consultationId);
+
+            if (consultationRequest == null) {
+                request.setAttribute("errorMessage", "Consultation request not found.");
+                request.getRequestDispatcher("errorPage.jsp").forward(request, response);
+                return;
+            }
+
+            // Fetch the list of available doctors based on the same service as the consultation
+            MedecinDaoImpl medecinDao = new MedecinDaoImpl();
+            List<Medecin> doctors = medecinDao.getDoctorsByService(consultationRequest.getServiceId());
+            request.setAttribute("doctors", doctors); // Ensure doctors list is set
+            request.setAttribute("consultationId", consultationId); // Ensure consultationId is set
+            request.setAttribute("patientId", consultationRequest.getPatientId()); // Set patientId
+            request.setAttribute("serviceId", consultationRequest.getServiceId()); // Set serviceId
+            
+            // Forward to JSP page for creating a medical record
+            request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
+
+        } catch (NumberFormatException e) {
+            request.setAttribute("errorMessage", "Invalid consultation ID.");
+            request.getRequestDispatcher("errorPage.jsp").forward(request, response);
         }
     }
+
+
+
+
+
+    
+
+
+
+    private void handleSubmitMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        try {
+            int doctorId = Integer.parseInt(request.getParameter("doctorId"));
+            int patientId = Integer.parseInt(request.getParameter("patientId")); // Retrieve patientId
+            int serviceId = Integer.parseInt(request.getParameter("serviceId"));
+            String traitements = request.getParameter("traitements");
+            String remarques = request.getParameter("remarques");
+            String medicalHistory = request.getParameter("antecedents_medicaux");
+
+            // Debugging: Check if IDs are retrieved correctly
+            System.out.println("doctorId: " + doctorId);
+            System.out.println("patientId: " + patientId);
+            System.out.println("serviceId: " + serviceId);
+
+            MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+            boolean isCreated = medicalRecordDao.createMedicalRecord(patientId, doctorId, serviceId, traitements, remarques, medicalHistory);
+
+            if (isCreated) {
+                response.sendRedirect("manageMedicalRecords.do");
+            } else {
+                request.setAttribute("errorMessage", "Error while creating medical record.");
+                request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
+            }
+
+        } catch (NumberFormatException e) {
+            request.setAttribute("errorMessage", "Invalid consultation or doctor ID.");
+            request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
+        }
+    }
+
+
+
+
+
+
+
+    
 
     private void handleLogin(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String cin = request.getParameter("cin");
@@ -103,11 +237,6 @@ public class ControleurServlet extends HttpServlet {
             request.getRequestDispatcher("login.jsp").forward(request, response);
         }
     }
-
-    private void handleRegistration(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Registration logic remains as in your previous code
-    }
-
     private void handleConsultationRequest(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User user = (User) request.getSession().getAttribute("loggedUser");
 
@@ -134,15 +263,10 @@ public class ControleurServlet extends HttpServlet {
     }
 
     private void handleConsultationStatusUpdate(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Get the consultation ID from the request
         int consultationId = Integer.parseInt(request.getParameter("id"));
-        // Get the new status from the form
         String newStatus = request.getParameter("status");
 
-        // Create an instance of ConsultationRequestDaoImpl to access the database
         ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-
-        // Update the consultation status using the ID
         boolean isUpdated = consultationDao.updateConsultationStatusById(consultationId, newStatus);
 
         if (isUpdated) {
@@ -151,10 +275,12 @@ public class ControleurServlet extends HttpServlet {
             request.setAttribute("errorMessage", "Failed to update consultation status.");
         }
 
-        // Redirect or forward to the consultation management page after the update
         List<ConsultationRequest> requests = consultationDao.getAllConsultationRequests();
         request.setAttribute("consultationRequests", requests);
         request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
     }
+
+    
+
 
 }

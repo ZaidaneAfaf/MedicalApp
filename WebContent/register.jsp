@@ -9,6 +9,7 @@
     <div class="container">
         <h2>Register</h2>
         <form action="${pageContext.request.contextPath}/register" method="post">
+
             <div class="form-group">
                 <label for="cin">CIN</label>
                 <input type="text" id="cin" name="cin" class="form-control" required>

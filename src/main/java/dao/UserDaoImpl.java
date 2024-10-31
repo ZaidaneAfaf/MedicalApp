@@ -3,9 +3,12 @@ package dao;
 import metier.entities.User;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserDaoImpl {
     private Connection connection;
@@ -32,6 +35,8 @@ public class UserDaoImpl {
             return false;
         }
     }
+
+    
 
     public boolean addConsultationRequest(int idPatient, int idService, String status, boolean mutuelle) {
         String sql = "INSERT INTO demande_consultation (id_patient, id_service, date_demande, statut, mutuelle) VALUES (?, ?, NOW(), ?, ?)";
@@ -106,4 +111,31 @@ public class UserDaoImpl {
             return false;
         }
     }
+
+    public List<User> getAllDoctors() {
+        List<User> doctors = new ArrayList<>();
+        String sql = "SELECT * FROM medecin"; // Query to select all doctors
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                User doctor = new User();
+                doctor.setId(rs.getInt("id"));
+                doctor.setFirstName(rs.getString("nom")); // Set 'nom' as first name
+                doctor.setLastName(rs.getString("prenom")); // Set 'prenom' as last name
+                doctor.setEmail(rs.getString("email"));
+                doctor.setPhoneNumber(rs.getString("telephone"));
+                // If needed, you can also retrieve and set `id_service` field
+
+                doctors.add(doctor);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return doctors;
+    }
+
+
 }

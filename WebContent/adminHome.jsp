@@ -14,6 +14,7 @@
         <ul>
             <li><a href="manageAccounts.do">Manage Accounts</a></li>
             <li><a href="${pageContext.request.contextPath}/manageConsultations.do">Manage Consultations</a></li>
+            <li><a href="${pageContext.request.contextPath}/manageMedicalRecords.do">Manage Medical Records</a></li> <!-- New link added -->
             <li><a href="manageServices.do">Manage Medical Services</a></li>
             <li><a href="manageInvoices.do">Manage Invoices</a></li>
             <li><a href="viewReports.do">View Reports</a></li>

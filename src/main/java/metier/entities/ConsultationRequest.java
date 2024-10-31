@@ -6,6 +6,8 @@ public class ConsultationRequest {
     private int id; // Unique identifier for each consultation request
     private String patientName;
     private String serviceName;
+    private int patientId;
+    private int serviceId1; // Added field to store the service ID
     private Timestamp dateRequest;
     private String status;
     private boolean mutuelle;
@@ -13,6 +15,19 @@ public class ConsultationRequest {
     // Getters and setters for the ID field
     public int getId() {
         return id;
+    }
+    public int getServiceId() {
+        return serviceId1;
+    }
+    public void setServiceId(int serviceId) {
+        this.serviceId1 = serviceId;
+    }
+    public int getPatientId() {
+        return patientId;
+    }
+
+    public void setPatientId(int patientId) {
+        this.patientId = patientId;
     }
 
     public void setId(int id) {
@@ -35,6 +50,8 @@ public class ConsultationRequest {
     public void setServiceName(String serviceName) {
         this.serviceName = serviceName;
     }
+
+  
 
     public Timestamp getDateRequest() {
         return dateRequest;
@@ -59,4 +76,5 @@ public class ConsultationRequest {
     public void setMutuelle(boolean mutuelle) {
         this.mutuelle = mutuelle;
     }
+	
 }
