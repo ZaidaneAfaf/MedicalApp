@@ -74,31 +74,24 @@ public class ConsultationRequestDaoImpl {
 
 
     public ConsultationRequest getConsultationRequestById(int consultationId) {
-        ConsultationRequest request = null;
-        String sql = "SELECT dc.*, p.nom AS patient_name, s.nom_service AS serviceName " +
-                "FROM demande_consultation dc " +
-                "JOIN patient p ON dc.id_patient = p.id " +
-                "JOIN service_medical s ON dc.id_service = s.id " +
-                "WHERE dc.id = ?";
-
+        ConsultationRequest consultationRequest = null;
+        String sql = "SELECT * FROM demande_consultation WHERE id = ?";
         
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, consultationId);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                request = new ConsultationRequest();
-                request.setId(rs.getInt("id"));
-                request.setServiceId(rs.getInt("id_service"));
-                request.setPatientName(rs.getString("patient_name"));  // Correctly retrieving patient name
-                request.setServiceName(rs.getString("serviceName"));  // Retrieve service name
-                request.setDateRequest(rs.getTimestamp("date_demande"));
-                request.setStatus(rs.getString("statut"));
-                request.setMutuelle(rs.getBoolean("mutuelle"));
+                consultationRequest = new ConsultationRequest();
+                consultationRequest.setId(rs.getInt("id"));
+                consultationRequest.setPatientId(rs.getInt("id_patient")); // Ensure this is correct
+                consultationRequest.setServiceId(rs.getInt("id_service"));
+                // Additional fields...
+                System.out.println("Retrieved Patient ID from DB: " + consultationRequest.getPatientId()); // Debugging line
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return request;
+        return consultationRequest;
     }
 
 

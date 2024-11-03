@@ -43,5 +43,8 @@
             <button type="submit" class="btn btn-primary">Submit Request</button>
         </form>
     </div>
+    <div class="text-center">
+            <a href="${pageContext.request.contextPath}/patientHome.jsp" class="btn btn-primary">Back to Home</a>
+        </div>
 </body>
 </html>

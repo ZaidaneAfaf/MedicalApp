@@ -36,7 +36,20 @@ public class UserDaoImpl {
         }
     }
 
-    
+    public boolean doesPatientExist(int patientId) {
+        String sql = "SELECT COUNT(*) FROM patient WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, patientId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next() && rs.getInt(1) > 0) {
+                return true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
 
     public boolean addConsultationRequest(int idPatient, int idService, String status, boolean mutuelle) {
         String sql = "INSERT INTO demande_consultation (id_patient, id_service, date_demande, statut, mutuelle) VALUES (?, ?, NOW(), ?, ?)";
@@ -52,6 +65,20 @@ public class UserDaoImpl {
             return false;
         }
     }
+    public int getServiceIdByUserId(int userId) throws SQLException {
+        int serviceId = 0;
+        String query = "SELECT id_service FROM medecin WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, userId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                serviceId = rs.getInt("id_service");
+            }
+        }
+        return serviceId;
+    }
+
+
 
     // Method to verify user credentials by checking all tables (using CIN)
     public User verifyUser(String cin, String password) throws SQLException {

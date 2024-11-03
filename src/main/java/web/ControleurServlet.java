@@ -7,11 +7,12 @@ import java.util.List;
 import com.google.gson.Gson;
 
 import dao.ConsultationRequestDaoImpl;
+import dao.MedecinDaoImpl;
 import dao.MedicalRecordDaoImpl;
 import dao.UserDaoImpl;
 import metier.entities.ConsultationRequest;
 import metier.entities.Medecin;
-import metier.entities.MedecinDaoImpl;
+import metier.entities.MedicalRecord;
 import metier.entities.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -30,15 +31,21 @@ public class ControleurServlet extends HttpServlet {
             request.getRequestDispatcher("register.jsp").forward(request, response);
         } else if (path.equals("/requestConsultation.do")) {
             request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
+        } else if (path.equals("/viewPatientRecords.do")) {
+            handleViewPatientRecords(request, response);
         } else if (path.equals("/manageConsultations.do")) {
             ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
             List<ConsultationRequest> requests = consultationDao.getAllConsultationRequests();
             request.setAttribute("consultationRequests", requests);
             request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
+        }else if (path.equals("/updateMedicalRecord.do")) {
+            handleUpdateMedicalRecord(request, response);
         } else if (path.equals("/viewPatientConsultations.do")) {
             handleViewPatientConsultations(request, response);
         } else if (path.equals("/manageMedicalRecords.do")) {
             handleManageMedicalRecords(request, response);
+        } else if (path.equals("/viewAssignedRecords.do")) {
+            handleViewAssignedRecords(request, response);
         } else if (path.equals("/createMedicalRecord.do")) {
             handleCreateMedicalRecord(request, response);
         }else if (path.equals("/viewConsultationDetails.do")) {
@@ -55,10 +62,17 @@ public class ControleurServlet extends HttpServlet {
         String path = request.getServletPath();
 
         if (path.equals("/login")) {
-            handleLogin(request, response);
+            try {
+				handleLogin(request, response);
+			} catch (ServletException | IOException | SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
         }
          else if (path.equals("/submitConsultationRequest")) {
             handleConsultationRequest(request, response);
+        } else if (path.equals("/submitUpdatedMedicalRecord.do")) {
+            handleSubmitUpdatedMedicalRecord(request, response);
         } else if (path.equals("/updateConsultationStatus.do")) {
             handleConsultationStatusUpdate(request, response);
         } else if (path.equals("/submitMedicalRecord.do")) {
@@ -82,7 +96,6 @@ public class ControleurServlet extends HttpServlet {
                 request.setAttribute("errorMessage", "Passwords do not match.");
                 request.getRequestDispatcher("register.jsp").forward(request, response);
             } else {
-                // Create a new user object and set its properties
                 User user = new User();
                 user.setCin(cin);
                 user.setPassword(password); // Remember to hash passwords for security in production
@@ -107,6 +120,51 @@ public class ControleurServlet extends HttpServlet {
  
 
     }
+ // Method to display all assigned records with an update option
+    private void handleViewAssignedRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        User loggedDoctor = (User) request.getSession().getAttribute("loggedUser");
+        
+        if (loggedDoctor == null) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
+
+        int serviceId = loggedDoctor.getServiceId();
+        MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+        List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByServiceId(serviceId);
+
+        request.setAttribute("medicalRecords", medicalRecords);
+        request.getRequestDispatcher("viewAssignedRecords.jsp").forward(request, response);
+    }
+
+    // Method to load a specific medical record for updating
+    private void handleUpdateMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int recordId = Integer.parseInt(request.getParameter("id"));
+        MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+        MedicalRecord medicalRecord = medicalRecordDao.getMedicalRecordById(recordId);
+
+        request.setAttribute("medicalRecord", medicalRecord);
+        request.getRequestDispatcher("updateMedicalRecord.jsp").forward(request, response);
+    }
+
+    // Method to handle the update form submission
+    private void handleSubmitUpdatedMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int recordId = Integer.parseInt(request.getParameter("recordId"));
+        String traitements = request.getParameter("traitements");
+        String remarques = request.getParameter("remarques");
+        String antecedentsMedicaux = request.getParameter("antecedents_medicaux");
+
+        MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+        boolean isUpdated = medicalRecordDao.updateMedicalRecord(recordId, traitements, remarques, antecedentsMedicaux);
+
+        if (isUpdated) {
+            response.sendRedirect("viewAssignedRecords.do");
+        } else {
+            request.setAttribute("errorMessage", "Error updating the medical record.");
+            handleUpdateMedicalRecord(request, response);
+        }
+    }
+
 
     private void handleViewPatientConsultations(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User loggedInUser = (User) request.getSession().getAttribute("loggedUser");
@@ -132,32 +190,23 @@ public class ControleurServlet extends HttpServlet {
     }
 
     private void handleCreateMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        try {
-            int consultationId = Integer.parseInt(request.getParameter("id"));
-            
-            // Fetch consultation request details to get patient ID and service ID
-            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-            ConsultationRequest consultationRequest = consultationDao.getConsultationRequestById(consultationId);
+        int consultationId = Integer.parseInt(request.getParameter("id"));
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        ConsultationRequest consultationRequest = consultationDao.getConsultationRequestById(consultationId);
 
-            if (consultationRequest == null) {
-                request.setAttribute("errorMessage", "Consultation request not found.");
-                request.getRequestDispatcher("errorPage.jsp").forward(request, response);
-                return;
-            }
+        if (consultationRequest != null) {
+            int patientId = consultationRequest.getPatientId();
+            System.out.println("Setting patientId: " + patientId); // Debugging line
+            request.setAttribute("patientId", patientId);
+            request.setAttribute("consultationId", consultationId);
+            request.setAttribute("serviceId", consultationRequest.getServiceId());
 
-            // Fetch the list of available doctors based on the same service as the consultation
             MedecinDaoImpl medecinDao = new MedecinDaoImpl();
             List<Medecin> doctors = medecinDao.getDoctorsByService(consultationRequest.getServiceId());
-            request.setAttribute("doctors", doctors); // Ensure doctors list is set
-            request.setAttribute("consultationId", consultationId); // Ensure consultationId is set
-            request.setAttribute("patientId", consultationRequest.getPatientId()); // Set patientId
-            request.setAttribute("serviceId", consultationRequest.getServiceId()); // Set serviceId
-            
-            // Forward to JSP page for creating a medical record
+            request.setAttribute("doctors", doctors);
             request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
-
-        } catch (NumberFormatException e) {
-            request.setAttribute("errorMessage", "Invalid consultation ID.");
+        } else {
+            request.setAttribute("errorMessage", "Consultation request not found.");
             request.getRequestDispatcher("errorPage.jsp").forward(request, response);
         }
     }
@@ -166,23 +215,46 @@ public class ControleurServlet extends HttpServlet {
 
 
 
-    
 
+    
 
 
     private void handleSubmitMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         try {
-            int doctorId = Integer.parseInt(request.getParameter("doctorId"));
-            int patientId = Integer.parseInt(request.getParameter("patientId")); // Retrieve patientId
-            int serviceId = Integer.parseInt(request.getParameter("serviceId"));
+            String doctorIdParam = request.getParameter("doctorId");
+            String patientIdParam = request.getParameter("patientId");
+            String serviceIdParam = request.getParameter("serviceId");
             String traitements = request.getParameter("traitements");
             String remarques = request.getParameter("remarques");
             String medicalHistory = request.getParameter("antecedents_medicaux");
 
-            // Debugging: Check if IDs are retrieved correctly
-            System.out.println("doctorId: " + doctorId);
-            System.out.println("patientId: " + patientId);
-            System.out.println("serviceId: " + serviceId);
+            // Debugging: Log all parameters received
+            System.out.println("Submitting Medical Record with details:");
+            System.out.println("Doctor ID Param: " + doctorIdParam);
+            System.out.println("Patient ID Param: " + patientIdParam);
+            System.out.println("Service ID Param: " + serviceIdParam);
+
+            if (doctorIdParam == null || doctorIdParam.isEmpty() || 
+                patientIdParam == null || patientIdParam.isEmpty() || 
+                serviceIdParam == null || serviceIdParam.isEmpty()) {
+                request.setAttribute("errorMessage", "Invalid or missing doctor, patient, or service ID.");
+                request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
+                return;
+            }
+
+            int doctorId = Integer.parseInt(doctorIdParam);
+            int patientId = Integer.parseInt(patientIdParam);
+            int serviceId = Integer.parseInt(serviceIdParam);
+
+            System.out.println("Parsed Doctor ID: " + doctorId);
+            System.out.println("Parsed Patient ID: " + patientId); // Confirm this is not 0
+            System.out.println("Parsed Service ID: " + serviceId);
+
+            if (patientId == 0) {
+                request.setAttribute("errorMessage", "Patient ID is invalid (cannot be zero).");
+                request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
+                return;
+            }
 
             MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
             boolean isCreated = medicalRecordDao.createMedicalRecord(patientId, doctorId, serviceId, traitements, remarques, medicalHistory);
@@ -195,11 +267,39 @@ public class ControleurServlet extends HttpServlet {
             }
 
         } catch (NumberFormatException e) {
-            request.setAttribute("errorMessage", "Invalid consultation or doctor ID.");
+            request.setAttribute("errorMessage", "Invalid doctor, patient, or service ID format.");
+            request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("errorMessage", "An unexpected error occurred.");
             request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
         }
     }
 
+
+
+    private void handleViewPatientRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        User loggedDoctor = (User) request.getSession().getAttribute("loggedUser");
+        if (loggedDoctor == null) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
+
+        int serviceId = loggedDoctor.getServiceId();
+        if (serviceId == 0) {
+            request.setAttribute("errorMessage", "No service ID associated with the logged-in doctor.");
+            request.getRequestDispatcher("errorPage.jsp").forward(request, response);
+            return;
+        }
+
+        MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+        List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByServiceId(serviceId);
+
+        request.setAttribute("medicalRecords", medicalRecords);
+        request.getRequestDispatcher("viewPatientRecords.jsp").forward(request, response);
+    }
+
+   
 
 
 
@@ -208,7 +308,7 @@ public class ControleurServlet extends HttpServlet {
 
     
 
-    private void handleLogin(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    private void handleLogin(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException, SQLException {
         String cin = request.getParameter("cin");
         String password = request.getParameter("password");
 
@@ -230,6 +330,9 @@ public class ControleurServlet extends HttpServlet {
             } else if (userDao.isPatient(user)) {
                 request.getRequestDispatcher("patientHome.jsp").forward(request, response);
             } else if (userDao.isDoctor(user)) {
+                int serviceId = userDao.getServiceIdByUserId(user.getId());
+                user.setServiceId(serviceId);
+                System.out.println("Service ID for logged doctor: " + serviceId);
                 request.getRequestDispatcher("doctorHome.jsp").forward(request, response);
             }
         } else {
@@ -237,6 +340,7 @@ public class ControleurServlet extends HttpServlet {
             request.getRequestDispatcher("login.jsp").forward(request, response);
         }
     }
+    
     private void handleConsultationRequest(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User user = (User) request.getSession().getAttribute("loggedUser");
 

@@ -34,6 +34,9 @@
                 </c:forEach>
             </tbody>
         </table>
+        <div class="text-center">
+            <a href="${pageContext.request.contextPath}/adminHome.jsp" class="btn btn-primary">Back to Home</a>
+        </div>
     </div>
 </body>
 </html>

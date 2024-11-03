@@ -20,11 +20,15 @@
     <url-pattern>/register</url-pattern>
     <url-pattern>/register.do</url-pattern>
     <url-pattern>/requestConsultation.do</url-pattern>
+    <url-pattern>/viewPatientRecords.do</url-pattern>
     <url-pattern>/submitConsultationRequest</url-pattern>
     <url-pattern>/manageConsultations.do</url-pattern>
     <url-pattern>/viewPatientConsultations.do</url-pattern>
     <url-pattern>/viewConsultationDetails.do</url-pattern>
     <url-pattern>/manageMedicalRecords.do</url-pattern>
+    <url-pattern>/viewAssignedRecords.do</url-pattern>
+    <url-pattern>/submitUpdatedMedicalRecord.do</url-pattern>
+    <url-pattern>/updateMedicalRecord.do</url-pattern>
     <url-pattern>/createMedicalRecord.do</url-pattern> <!-- For the page where the admin selects a doctor -->
     <url-pattern>/submitMedicalRecord.do</url-pattern> <!-- For handling the submission of the medical record -->
     <url-pattern>/updateConsultationStatus.do</url-pattern> 

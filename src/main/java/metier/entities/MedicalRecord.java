@@ -5,7 +5,16 @@ public class MedicalRecord {
     private int patientId;
     private int doctorId;
     private int serviceId;
-    private String traitements;
+    private String patientName;
+    public String getPatientName() {
+		return patientName;
+	}
+
+	public void setPatientName(String patientName) {
+		this.patientName = patientName;
+	}
+
+	private String traitements;
     private String remarques;
     private String antecedentsMedicaux;
 

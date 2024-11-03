@@ -8,31 +8,24 @@
 <body>
     <h2>Create Medical Record for Consultation #${consultationId}</h2>
 
-<form action="submitMedicalRecord.do" method="post">
-    <!-- Ensure that consultationId and patientId are passed -->
-    <input type="hidden" name="consultationId" value="${consultationId}" />
-    <input type="hidden" name="patientId" value="${consultation.patientId}" /> <!-- Ensure patientId is passed -->
+    <form action="submitMedicalRecord.do" method="post">
+        <input type="hidden" name="consultationId" value="${consultationId}" />
+        <input type="hidden" name="patientId" value="${patientId}" />
+        <input type="hidden" name="serviceId" value="${serviceId}" />
 
-    <label for="doctorId">Assign Doctor:</label>
-    <select name="doctorId" id="doctorId">
-        <c:forEach var="doctor" items="${doctors}">
-            <option value="${doctor.id}">${doctor.nom} ${doctor.prenom}</option>
-        </c:forEach>
-    </select>
+        <label for="doctorId">Assign Doctor:</label>
+        <select name="doctorId" id="doctorId">
+            <c:forEach var="doctor" items="${doctors}">
+                <option value="${doctor.id}">${doctor.nom} ${doctor.prenom}</option>
+            </c:forEach>
+        </select>
 
-    <label for="traitements">Treatments:</label>
-    <textarea name="traitements" id="traitements"></textarea>
+        <!-- Hidden inputs for Treatments, Remarks, and Medical History -->
+        <input type="hidden" name="traitements" id="traitements" value=""/>
+        <input type="hidden" name="remarques" id="remarques" value=""/>
+        <input type="hidden" name="antecedents_medicaux" id="antecedents_medicaux" value=""/>
 
-    <label for="remarques">Remarks:</label>
-    <textarea name="remarques" id="remarques"></textarea>
-
-    <label for="antecedents_medicaux">Medical History:</label>
-    <textarea name="antecedents_medicaux" id="antecedents_medicaux"></textarea>
-
-    <button type="submit">Create Medical Record</button>
-</form>
-
-
-
+        <button type="submit">Create Medical Record</button>
+    </form>
 </body>
 </html>

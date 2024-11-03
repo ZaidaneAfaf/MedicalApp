@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import metier.entities.Medecin;
 import metier.entities.MedicalRecord;
 
 public class MedicalRecordDaoImpl {
@@ -16,7 +15,57 @@ public class MedicalRecordDaoImpl {
     public MedicalRecordDaoImpl() {
         this.connection = SingletonConnection.getConnection();
     }
+    public List<MedicalRecord> getMedicalRecordsByServiceId(int serviceId) {
+        List<MedicalRecord> records = new ArrayList<>();
+        String sql = "SELECT m.id, m.id_patient, p.nom AS patientName, m.traitements, m.remarques, m.antecedents_medicaux AS antecedentsMedicaux " +
+                     "FROM dossier_medical m " +
+                     "JOIN patient p ON m.id_patient = p.id " +
+                     "WHERE m.id_service = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, serviceId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                MedicalRecord record = new MedicalRecord();
+                record.setId(rs.getInt("id"));
+                record.setPatientId(rs.getInt("id_patient"));
+                record.setPatientName(rs.getString("patientName")); // Set patient name
+                record.setTraitements(rs.getString("traitements"));
+                record.setRemarques(rs.getString("remarques"));
+                record.setAntecedentsMedicaux(rs.getString("antecedentsMedicaux")); // Set medical history
+                records.add(record);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return records;
+    }
    
+
+    public MedicalRecord getMedicalRecordById(int recordId) {
+        MedicalRecord record = null;
+        String sql = "SELECT m.id, m.id_patient, p.nom AS patientName, m.traitements, m.remarques, m.antecedents_medicaux " +
+                     "FROM dossier_medical m " +
+                     "JOIN patient p ON m.id_patient = p.id " +
+                     "WHERE m.id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, recordId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                record = new MedicalRecord();
+                record.setId(rs.getInt("id"));
+                record.setPatientId(rs.getInt("id_patient"));
+                record.setPatientName(rs.getString("patientName"));
+                record.setTraitements(rs.getString("traitements"));
+                record.setRemarques(rs.getString("remarques"));
+                record.setAntecedentsMedicaux(rs.getString("antecedents_medicaux"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return record;
+    }
 
     public MedicalRecord getMedicalRecordByConsultationId(int consultationId) {
         MedicalRecord medicalRecord = null;
@@ -40,19 +89,15 @@ public class MedicalRecordDaoImpl {
         }
         return medicalRecord;
     }
-
-   
-
-    public boolean createMedicalRecord(int patientId, int doctorId, int serviceId, String traitements, String remarques, String medicalHistory) {
-        String sql = "INSERT INTO dossier_medical (id_patient, id_medecin, id_service, traitements, remarques, antecedents_medicaux) VALUES (?, ?, ?, ?, ?, ?)";
+    public boolean updateMedicalRecord(int recordId, String traitements, String remarques, String antecedentsMedicaux) {
+        String sql = "UPDATE dossier_medical SET traitements = ?, remarques = ?, antecedents_medicaux = ? WHERE id = ?";
+        
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, patientId);
-            ps.setInt(2, doctorId);
-            ps.setInt(3, serviceId);
-            ps.setString(4, traitements);
-            ps.setString(5, remarques);
-            ps.setString(6, medicalHistory);
-
+            ps.setString(1, traitements);
+            ps.setString(2, remarques);
+            ps.setString(3, antecedentsMedicaux);
+            ps.setInt(4, recordId);
+            
             int rowsAffected = ps.executeUpdate();
             return rowsAffected > 0;
         } catch (SQLException e) {
@@ -60,8 +105,39 @@ public class MedicalRecordDaoImpl {
             return false;
         }
     }
+    
 
 
+    public boolean createMedicalRecord(int patientId, int doctorId, int serviceId, String traitements, String remarques, String medicalHistory) {
+        String sql = "INSERT INTO dossier_medical (id_patient, id_medecin, id_service, traitements, remarques, antecedents_medicaux) VALUES (?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            // Setting parameters and adding debug outputs for tracing
+            ps.setInt(1, patientId);
+            System.out.println("Setting patientId: " + patientId);
+            
+            ps.setInt(2, doctorId);
+            System.out.println("Setting doctorId: " + doctorId);
+            
+            ps.setInt(3, serviceId);
+            System.out.println("Setting serviceId: " + serviceId);
+            
+            ps.setString(4, traitements);
+            System.out.println("Setting traitements: " + traitements);
+            
+            ps.setString(5, remarques);
+            System.out.println("Setting remarques: " + remarques);
+            
+            ps.setString(6, medicalHistory);
+            System.out.println("Setting medicalHistory: " + medicalHistory);
 
+            int rowsAffected = ps.executeUpdate();
+            System.out.println("Rows affected after insert: " + rowsAffected);
 
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("SQL Exception during insertion: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

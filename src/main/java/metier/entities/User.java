@@ -7,7 +7,16 @@ public class User {
     private String email;        // Email used for both patients, doctors, and admins
     private String firstName;
     private String lastName;
-    private String phoneNumber;
+    private int serviceId;
+    public int getServiceId() {
+		return serviceId;
+	}
+
+	public void setServiceId(int serviceId) {
+		this.serviceId = serviceId;
+	}
+
+	private String phoneNumber;
     private String dateOfBirth;  // For patients' date of birth
 
     // Getters and setters
@@ -75,4 +84,7 @@ public class User {
     public void setDateOfBirth(String dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
-}
+
+
+	}
+
