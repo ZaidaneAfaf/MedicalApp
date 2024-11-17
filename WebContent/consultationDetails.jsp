@@ -32,12 +32,9 @@
 
     <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
 </form>
-
-
-
-
-
-
     </div>
+    <div class="text-center">
+            <a href="${pageContext.request.contextPath}/adminHome.jsp" class="btn btn-primary">Back to Home</a>
+        </div>
 </body>
 </html>

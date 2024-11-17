@@ -31,19 +31,20 @@
     <url-pattern>/updateMedicalRecord.do</url-pattern>
     <url-pattern>/createMedicalRecord.do</url-pattern> <!-- For the page where the admin selects a doctor -->
     <url-pattern>/submitMedicalRecord.do</url-pattern> <!-- For handling the submission of the medical record -->
-    <url-pattern>/updateConsultationStatus.do</url-pattern> 
+    <url-pattern>/updateConsultationStatus.do</url-pattern>
+    <url-pattern>/manageAccounts.do</url-pattern>
+    <url-pattern>/viewMedicalRecords.do</url-pattern>
+    <url-pattern>/deleteAccount.do</url-pattern>
+    <url-pattern>/addAccount.do</url-pattern>
+    <url-pattern>/addAccountForm.do</url-pattern>
+    <url-pattern>/editAccount.do</url-pattern>
+    <url-pattern>/viewAccount.do</url-pattern>
+    <url-pattern>/submitEditAccount.do</url-pattern>
   </servlet-mapping>
 
   <!-- Add CORS filter -->
  
   
-  <filter>
-    <filter-name>CORSFilter</filter-name>
-    <filter-class>web.CORSFilter</filter-class>
-</filter>
-<filter-mapping>
-    <filter-name>CORSFilter</filter-name>
-    <url-pattern>/*</url-pattern>
-</filter-mapping>
+  
   
 </web-app>

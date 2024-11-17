@@ -24,30 +24,65 @@ public class ControleurServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String path = request.getServletPath();
-
+        
         if (path.equals("/login.do")) {
             request.getRequestDispatcher("login.jsp").forward(request, response);
         }  else if (path.equals("/register.do")) {
             request.getRequestDispatcher("register.jsp").forward(request, response);
+        } else if (path.equals("/addAccountForm.do")) {
+            request.getRequestDispatcher("addAccountForm.jsp").forward(request, response);
         } else if (path.equals("/requestConsultation.do")) {
             request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
         } else if (path.equals("/viewPatientRecords.do")) {
             handleViewPatientRecords(request, response);
-        } else if (path.equals("/manageConsultations.do")) {
+        }else if (path.equals("/editAccount.do")) {
+        	handleEditAccountForm(request, response);
+        }else if (path.equals("/viewMedicalRecords.do")) {
+        	handleViewMedicalRecords(request, response);
+        }else if (path.equals("/manageConsultations.do")) {
             ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-            List<ConsultationRequest> requests = consultationDao.getAllConsultationRequests();
+            String status = request.getParameter("status");
+            List<ConsultationRequest> requests;
+
+            if (status != null && !status.isEmpty()) {
+                requests = consultationDao.getConsultationRequestsByStatus(status);
+            } else {
+                requests = consultationDao.getAllConsultationRequests();
+            }
+
             request.setAttribute("consultationRequests", requests);
+            request.setAttribute("statusFilter", status); // To preserve the selected filter in JSP
             request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
+        } else if (path.equals("/updateConsultationStatus.do")) {
+            int consultationId = Integer.parseInt(request.getParameter("id"));
+            String newStatus = request.getParameter("status");
+
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            boolean isUpdated = consultationDao.updateConsultationStatusById(consultationId, newStatus);
+
+            if (isUpdated) {
+                response.sendRedirect("manageConsultations.do"); // Refresh the consultation list
+            } else {
+                request.setAttribute("errorMessage", "Failed to update consultation status.");
+                request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
+            }
         }else if (path.equals("/updateMedicalRecord.do")) {
             handleUpdateMedicalRecord(request, response);
         } else if (path.equals("/viewPatientConsultations.do")) {
             handleViewPatientConsultations(request, response);
+        }else if (path.equals("/viewAccount.do")) {
+        	handleViewAccount(request, response);
         } else if (path.equals("/manageMedicalRecords.do")) {
             handleManageMedicalRecords(request, response);
         } else if (path.equals("/viewAssignedRecords.do")) {
             handleViewAssignedRecords(request, response);
-        } else if (path.equals("/createMedicalRecord.do")) {
+        }else if (path.equals("/manageAccounts.do")) {
+        	handleManageAccounts(request, response);
+        }  else if (path.equals("/deleteAccount.do")) {
+            handleDeleteAccount(request, response);
+        }else if (path.equals("/createMedicalRecord.do")) {
             handleCreateMedicalRecord(request, response);
+        
         }else if (path.equals("/viewConsultationDetails.do")) {
             // Handle viewing consultation details
             int consultationId = Integer.parseInt(request.getParameter("id"));
@@ -68,13 +103,16 @@ public class ControleurServlet extends HttpServlet {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
-        }
-         else if (path.equals("/submitConsultationRequest")) {
+        }else if (path.equals("/addAccount.do")) {
+        	handleSubmitNewAccount(request, response);
+        } else if (path.equals("/submitConsultationRequest")) {
             handleConsultationRequest(request, response);
         } else if (path.equals("/submitUpdatedMedicalRecord.do")) {
             handleSubmitUpdatedMedicalRecord(request, response);
         } else if (path.equals("/updateConsultationStatus.do")) {
             handleConsultationStatusUpdate(request, response);
+        }else if (path.equals("/submitEditAccount.do")) {
+        	handleSubmitEditAccount(request, response);
         } else if (path.equals("/submitMedicalRecord.do")) {
             handleSubmitMedicalRecord(request, response);
         }else if (path.equals("/register")) {
@@ -120,6 +158,63 @@ public class ControleurServlet extends HttpServlet {
  
 
     }
+    private void handleManageAccounts(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        UserDaoImpl userDao = new UserDaoImpl();
+        String type = request.getParameter("type");
+
+        // Set a default type if `type` is null or empty
+        if (type == null || type.isEmpty()) {
+            type = "doctor"; // Default to doctor if no type is provided
+        }
+
+        List<User> accounts;
+        if ("doctor".equals(type)) {
+            accounts = userDao.getAllDoctorss();
+        } else {
+            accounts = userDao.getAllPatients();
+        }
+
+        request.setAttribute("accounts", accounts);
+        request.setAttribute("accountType", type); // To identify the selected type in JSP
+        request.getRequestDispatcher("manageAccounts.jsp").forward(request, response);
+    }
+
+    private void handleDeleteAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int userId = Integer.parseInt(request.getParameter("id"));
+        String userType = request.getParameter("type"); // Should be either "doctor" or "patient"
+        
+        UserDaoImpl userDao = new UserDaoImpl();
+        boolean isDeleted = userDao.deleteAccount(userId, userType);
+        
+        if (isDeleted) {
+            request.setAttribute("successMessage", "Account deleted successfully.");
+        } else {
+            request.setAttribute("errorMessage", "Error deleting account.");
+        }
+        
+        // Redirect or forward back to the manage accounts page
+        response.sendRedirect("manageAccounts.do"); // Adjust this path if needed
+    }
+
+    private void handleViewMedicalRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // Get the logged-in user (patient)
+        User loggedPatient = (User) request.getSession().getAttribute("loggedUser");
+
+        if (loggedPatient == null) {
+            response.sendRedirect("login.jsp"); // Redirect to login if patient is not logged in
+            return;
+        }
+
+        // Fetch medical records assigned to the patient
+        int patientId = loggedPatient.getId();
+        MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+        List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByPatientId(patientId);
+
+        // Pass the records to the JSP page
+        request.setAttribute("medicalRecords", medicalRecords);
+        request.getRequestDispatcher("viewMedicalRecords.jsp").forward(request, response);
+    }
+
  // Method to display all assigned records with an update option
     private void handleViewAssignedRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User loggedDoctor = (User) request.getSession().getAttribute("loggedUser");
@@ -212,13 +307,6 @@ public class ControleurServlet extends HttpServlet {
     }
 
 
-
-
-
-
-    
-
-
     private void handleSubmitMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         try {
             String doctorIdParam = request.getParameter("doctorId");
@@ -299,12 +387,65 @@ public class ControleurServlet extends HttpServlet {
         request.getRequestDispatcher("viewPatientRecords.jsp").forward(request, response);
     }
 
-   
+    private void handleEditAccountForm(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int id = Integer.parseInt(request.getParameter("id"));
+        String type = request.getParameter("type");
+
+        UserDaoImpl userDao = new UserDaoImpl();
+        User account;
+
+        if ("doctor".equals(type)) {
+            account = userDao.getDoctorById(id);
+        } else {
+            account = userDao.getPatientById(id);
+        }
+
+        request.setAttribute("account", account);
+        request.setAttribute("accountType", type);
+        request.getRequestDispatcher("editAccount.jsp").forward(request, response);
+    }
+    private void handleViewAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int id = Integer.parseInt(request.getParameter("id"));
+        String type = request.getParameter("type");
+
+        UserDaoImpl userDao = new UserDaoImpl();
+        User account;
+
+        if ("doctor".equals(type)) {
+            account = userDao.getDoctorById(id);
+        } else {
+            account = userDao.getPatientById(id);
+        }
+
+        request.setAttribute("account", account);
+        request.setAttribute("accountType", type);
+        request.getRequestDispatcher("viewAccount.jsp").forward(request, response);
+    }
 
 
+    private void handleSubmitEditAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int id = Integer.parseInt(request.getParameter("id"));
+        String type = request.getParameter("type");
 
+        String cin = request.getParameter("cin");
+        String firstName = request.getParameter("firstName");
+        String lastName = request.getParameter("lastName");
+        String email = request.getParameter("email");
+        String phoneNumber = request.getParameter("phoneNumber");
+        String password = request.getParameter("password"); // New password field
 
+        UserDaoImpl userDao = new UserDaoImpl();
 
+        if ("doctor".equals(type)) {
+            int idService = Integer.parseInt(request.getParameter("idService"));
+            userDao.updateDoctor(id, cin, firstName, lastName, email, phoneNumber, password, idService);
+        } else {
+            String dateOfBirth = request.getParameter("dateOfBirth");
+            userDao.updatePatient(id, cin, firstName, lastName, email, phoneNumber, password, dateOfBirth);
+        }
+
+        response.sendRedirect("manageAccounts.do?type=" + type);
+    }
 
     
 
@@ -365,6 +506,49 @@ public class ControleurServlet extends HttpServlet {
             request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
         }
     }
+    
+    private void handleSubmitNewAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String type = request.getParameter("type"); // 'patient' or 'doctor'
+
+        // Retrieve common form fields
+        String cin = request.getParameter("cin");
+        String firstName = request.getParameter("firstName");
+        String lastName = request.getParameter("lastName");
+        String email = request.getParameter("email");
+        String phoneNumber = request.getParameter("phoneNumber");
+        String password = request.getParameter("password");
+
+        UserDaoImpl userDao = new UserDaoImpl();
+        boolean isAdded = false;
+
+        try {
+            if ("patient".equals(type)) {
+                // Patient-specific field
+                String dateOfBirth = request.getParameter("dateOfBirth");
+                isAdded = userDao.addPatients(cin, firstName, lastName, email, phoneNumber, dateOfBirth, password);
+            } else if ("doctor".equals(type)) {
+                // Doctor-specific field
+                int idService = Integer.parseInt(request.getParameter("idService"));
+                isAdded = userDao.addDoctor(cin, firstName, lastName, email, phoneNumber, idService, password);
+            }
+
+            if (isAdded) {
+                response.sendRedirect("manageAccounts.do?type=" + type); // Redirect to Manage Accounts
+            } else {
+                request.setAttribute("errorMessage", "Failed to add account. Please check your inputs.");
+                request.getRequestDispatcher("addAccountForm.jsp").forward(request, response);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("errorMessage", "An error occurred while adding the account. Details: " + e.getMessage());
+            request.getRequestDispatcher("addAccountForm.jsp").forward(request, response);
+        }
+    }
+
+
+
+
+
 
     private void handleConsultationStatusUpdate(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int consultationId = Integer.parseInt(request.getParameter("id"));

@@ -7,10 +7,11 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UserDaoImpl {
+public class UserDaoImpl implements UserDao{
     private Connection connection;
 
     public UserDaoImpl() {
@@ -35,6 +36,109 @@ public class UserDaoImpl {
             return false;
         }
     }
+    public boolean addDoctor(String cin, String firstName, String lastName, String email, String phoneNumber, int idService, String password) {
+        String sql = "INSERT INTO medecin (cin, nom, prenom, email, telephone, id_service, mot_de_passe) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cin);
+            ps.setString(2, firstName);
+            ps.setString(3, lastName);
+            ps.setString(4, email);
+            ps.setString(5, phoneNumber);
+            ps.setInt(6, idService);
+            ps.setString(7, password);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public User getDoctorById(int id) {
+        String sql = "SELECT * FROM medecin WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                User doctor = new User();
+                doctor.setId(rs.getInt("id"));
+                doctor.setCin(rs.getString("cin"));
+                doctor.setFirstName(rs.getString("nom"));
+                doctor.setLastName(rs.getString("prenom"));
+                doctor.setEmail(rs.getString("email"));
+                doctor.setPhoneNumber(rs.getString("telephone"));
+                doctor.setPassword(rs.getString("mot_de_passe")); // Fetch password
+                doctor.setServiceId(rs.getInt("id_service"));
+                return doctor;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public User getPatientById(int id) {
+        String sql = "SELECT * FROM patient WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                User patient = new User();
+                patient.setId(rs.getInt("id"));
+                patient.setCin(rs.getString("cin"));
+                patient.setFirstName(rs.getString("nom"));
+                patient.setLastName(rs.getString("prenom"));
+                patient.setEmail(rs.getString("mail"));
+                patient.setPhoneNumber(rs.getString("telephone"));
+                patient.setPassword(rs.getString("mot_de_passe")); // Fetch password
+                patient.setDateOfBirth(rs.getDate("date_naissance").toString());
+                return patient;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public boolean updateDoctor(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, int idService) {
+        String sql = "UPDATE medecin SET cin=?, nom=?, prenom=?, email=?, telephone=?, mot_de_passe=?, id_service=? WHERE id=?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cin);
+            ps.setString(2, firstName);
+            ps.setString(3, lastName);
+            ps.setString(4, email);
+            ps.setString(5, phoneNumber);
+            ps.setString(6, password); // Updating password
+            ps.setInt(7, idService);
+            ps.setInt(8, id);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean updatePatient(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, String dateOfBirth) {
+        String sql = "UPDATE patient SET cin=?, nom=?, prenom=?, mail=?, telephone=?, mot_de_passe=?, date_naissance=? WHERE id=?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cin);
+            ps.setString(2, firstName);
+            ps.setString(3, lastName);
+            ps.setString(4, email);
+            ps.setString(5, phoneNumber);
+            ps.setString(6, password); // Updating password
+            ps.setString(7, dateOfBirth);
+            ps.setInt(8, id);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+
 
     public boolean doesPatientExist(int patientId) {
         String sql = "SELECT COUNT(*) FROM patient WHERE id = ?";
@@ -91,6 +195,47 @@ public class UserDaoImpl {
         user = verifyUserInTable(cin, password, "medecin", "nom", "prenom", "mot_de_passe");
         return user;
     }
+    
+
+        // Retrieve all doctors
+        
+
+        // Retrieve all patients
+        public List<User> getAllPatients() {
+            List<User> patients = new ArrayList<>();
+            String sql = "SELECT id, cin, nom, prenom, mail, telephone FROM patient";
+            try (Statement stmt = connection.createStatement();
+                 ResultSet rs = stmt.executeQuery(sql)) {
+                while (rs.next()) {
+                    User patient = new User();
+                    patient.setId(rs.getInt("id"));
+                    patient.setCin(rs.getString("cin"));
+                    patient.setFirstName(rs.getString("nom"));
+                    patient.setLastName(rs.getString("prenom"));
+                    patient.setEmail(rs.getString("mail"));
+                    patient.setPhoneNumber(rs.getString("telephone"));
+                    patient.setType("patient"); // Use this to identify type in code, not in DB
+                    patients.add(patient);
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            return patients;
+        }
+
+        // Delete account by type
+        public boolean deleteAccount(int userId, String type) {
+            String sql = type.equals("doctor") ? "DELETE FROM medecin WHERE id=?" : "DELETE FROM patient WHERE id=?";
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setInt(1, userId);
+                ps.executeUpdate();
+                return true;
+            } catch (SQLException e) {
+                e.printStackTrace();
+                return false;
+            }
+        }
+    
 
     private User verifyUserInTable(String cin, String password, String tableName, String firstNameColumn, String lastNameColumn, String passwordColumn) {
         String sql = "SELECT * FROM " + tableName + " WHERE cin = ? AND " + passwordColumn + " = ?";
@@ -138,7 +283,27 @@ public class UserDaoImpl {
             return false;
         }
     }
-
+    public List<User> getAllDoctorss() {
+        List<User> doctors = new ArrayList<>();
+        String sql = "SELECT id, cin, nom, prenom, email, telephone FROM medecin";
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                User doctor = new User();
+                doctor.setId(rs.getInt("id"));
+                doctor.setCin(rs.getString("cin"));
+                doctor.setFirstName(rs.getString("nom"));
+                doctor.setLastName(rs.getString("prenom"));
+                doctor.setEmail(rs.getString("email"));
+                doctor.setPhoneNumber(rs.getString("telephone"));
+                doctor.setType("doctor"); // Use this to identify type in code, not in DB
+                doctors.add(doctor);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return doctors;
+    }
     public List<User> getAllDoctors() {
         List<User> doctors = new ArrayList<>();
         String sql = "SELECT * FROM medecin"; // Query to select all doctors
@@ -163,6 +328,32 @@ public class UserDaoImpl {
 
         return doctors;
     }
+
+    
+    public boolean addPatients(String cin, String firstName, String lastName, String email, String phoneNumber, String dateOfBirth, String password) {
+        String sql = "INSERT INTO patient (cin, nom, prenom, date_naissance, mail, telephone, mot_de_passe) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cin);
+            ps.setString(2, firstName);
+            ps.setString(3, lastName);
+            ps.setString(4, dateOfBirth);
+            ps.setString(5, email);
+            ps.setString(6, phoneNumber);
+            ps.setString(7, password);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+	
+
+
+
+
+	
 
 
 }

@@ -7,7 +7,16 @@ public class User {
     private String email;        // Email used for both patients, doctors, and admins
     private String firstName;
     private String lastName;
-    private int serviceId;
+    private String type;
+    public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
+	}
+
+	private int serviceId;
     public int getServiceId() {
 		return serviceId;
 	}

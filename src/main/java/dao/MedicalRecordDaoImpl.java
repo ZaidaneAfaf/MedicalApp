@@ -9,7 +9,7 @@ import java.util.List;
 
 import metier.entities.MedicalRecord;
 
-public class MedicalRecordDaoImpl {
+public class MedicalRecordDaoImpl implements MedicalRecordDao {
     private Connection connection;
 
     public MedicalRecordDaoImpl() {
@@ -40,7 +40,44 @@ public class MedicalRecordDaoImpl {
         }
         return records;
     }
-   
+    public boolean hasMedicalRecord(int patientId) {
+        String sql = "SELECT COUNT(*) FROM dossier_medical WHERE id_patient = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, patientId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0; // Returns true if any record exists
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+
+    public List<MedicalRecord> getMedicalRecordsByPatientId(int patientId) {
+        List<MedicalRecord> records = new ArrayList<>();
+        String sql = "SELECT m.id, m.traitements, m.remarques, m.antecedents_medicaux " +
+                     "FROM dossier_medical m " +
+                     "WHERE m.id_patient = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, patientId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                MedicalRecord record = new MedicalRecord();
+                record.setId(rs.getInt("id"));
+                record.setTraitements(rs.getString("traitements"));
+                record.setRemarques(rs.getString("remarques"));
+                record.setAntecedentsMedicaux(rs.getString("antecedents_medicaux"));
+                records.add(record);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return records;
+    }
 
     public MedicalRecord getMedicalRecordById(int recordId) {
         MedicalRecord record = null;
@@ -140,4 +177,5 @@ public class MedicalRecordDaoImpl {
             return false;
         }
     }
+	
 }

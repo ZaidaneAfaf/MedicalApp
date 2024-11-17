@@ -1,15 +1,31 @@
 package metier.entities;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 public class ConsultationRequest {
     private int id; // Unique identifier for each consultation request
     private String patientName;
     private String serviceName;
-    private int patientId;
-    private int serviceId1; // Added field to store the service ID
     private Timestamp dateRequest;
-    private String status;
+    private LocalDateTime dateeRequest;
+    public LocalDateTime getDateeRequest() {
+		return dateeRequest;
+	}
+	public void setDateeRequest(LocalDateTime dateeRequest) {
+		this.dateeRequest = dateeRequest;
+	}
+
+	private int patientId;
+    
+	 private int serviceId1; // Added field to store the service ID
+
+    
+    public void setDateRequest(LocalDateTime localDateTime) {
+        this.dateRequest = Timestamp.valueOf(localDateTime);
+    }
+
+	private String status;
     private boolean mutuelle;
 
     // Getters and setters for the ID field
@@ -26,7 +42,19 @@ public class ConsultationRequest {
         return patientId;
     }
 
-    public void setPatientId(int patientId) {
+    public Timestamp getDateRequest() {
+		return dateRequest;
+	}
+	public void setDateRequest(Timestamp dateRequest) {
+		this.dateRequest = dateRequest;
+	}
+	public int getServiceId1() {
+		return serviceId1;
+	}
+	public void setServiceId1(int serviceId1) {
+		this.serviceId1 = serviceId1;
+	}
+	public void setPatientId(int patientId) {
         this.patientId = patientId;
     }
 
@@ -53,13 +81,9 @@ public class ConsultationRequest {
 
   
 
-    public Timestamp getDateRequest() {
-        return dateRequest;
-    }
+    
 
-    public void setDateRequest(Timestamp dateRequest) {
-        this.dateRequest = dateRequest;
-    }
+    
 
     public String getStatus() {
         return status;
@@ -76,5 +100,8 @@ public class ConsultationRequest {
     public void setMutuelle(boolean mutuelle) {
         this.mutuelle = mutuelle;
     }
+	
+	
+	
 	
 }

@@ -12,7 +12,7 @@
         <p>This is your home page as an admin.</p>
         
         <ul>
-            <li><a href="manageAccounts.do">Manage Accounts</a></li>
+            <li><a href="${pageContext.request.contextPath}/manageAccounts.do">Manage Accounts</a></li>
             <li><a href="${pageContext.request.contextPath}/manageConsultations.do">Manage Consultations</a></li>
             <li><a href="${pageContext.request.contextPath}/manageMedicalRecords.do">Manage Medical Records</a></li> <!-- New link added -->
             <li><a href="manageInvoices.do">Manage Invoices</a></li>

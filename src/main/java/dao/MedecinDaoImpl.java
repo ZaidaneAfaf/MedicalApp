@@ -9,7 +9,7 @@ import java.util.List;
 
 import metier.entities.Medecin;
 
-public class MedecinDaoImpl {
+public class MedecinDaoImpl implements MedecinDao {
 
     private Connection connection;
 
@@ -42,6 +42,7 @@ public class MedecinDaoImpl {
 
         return doctors;
     }
+   
     public List<Medecin> getDoctorsByService(int serviceId) {
         List<Medecin> doctors = new ArrayList<>();
         String sql = "SELECT * FROM medecin WHERE id_service = ?";
@@ -62,6 +63,9 @@ public class MedecinDaoImpl {
         }
         return doctors;
     }
+    
+
+
 
 
 

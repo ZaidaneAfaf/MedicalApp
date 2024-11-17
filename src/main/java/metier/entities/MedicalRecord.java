@@ -1,5 +1,7 @@
 package metier.entities;
 
+import java.sql.Date;
+
 public class MedicalRecord {
     private int id;
     private int patientId;
@@ -104,6 +106,11 @@ public class MedicalRecord {
     }
 
 	public void setMedicalHistory(String string) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void setDate(Date date) {
 		// TODO Auto-generated method stub
 		
 	}

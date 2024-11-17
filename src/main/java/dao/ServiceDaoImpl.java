@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import metier.entities.ServiceMedical;
 
-public class ServiceDaoImpl {
+public class ServiceDaoImpl implements ServiceDao {
     private Connection connection;
 
     public ServiceDaoImpl() {

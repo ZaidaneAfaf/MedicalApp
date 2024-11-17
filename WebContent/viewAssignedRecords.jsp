@@ -12,7 +12,7 @@
     <table class="table table-bordered">
         <thead>
             <tr>
-                <th>Record ID</th>
+                
                 <th>Patient Name</th>
                 <th>Treatments</th>
                 <th>Remarks</th>
@@ -23,7 +23,7 @@
         <tbody>
             <c:forEach var="record" items="${medicalRecords}">
                 <tr>
-                    <td>${record.id}</td>
+                   
                     <td>${record.patientName}</td>
                     <td>${record.traitements}</td>
                     <td>${record.remarques}</td>
