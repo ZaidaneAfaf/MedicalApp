@@ -3,6 +3,7 @@ package metier.entities;
 public class ServiceMedical {
     private int id;
     private String nomService;
+    private double price;
 
     // Getters and setters
     public int getId() {
@@ -19,5 +20,13 @@ public class ServiceMedical {
 
     public void setNomService(String nomService) {
         this.nomService = nomService;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
     }
 }

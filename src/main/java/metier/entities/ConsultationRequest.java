@@ -7,9 +7,32 @@ public class ConsultationRequest {
     private int id; // Unique identifier for each consultation request
     private String patientName;
     private String serviceName;
-    private Timestamp dateRequest;
+    private String statusPayment;
+    public String getStatusPayment() {
+		return statusPayment;
+	}
+	public void setStatusPayment(String statusPayment) {
+		this.statusPayment = statusPayment;
+	}
+
+	private Timestamp dateRequest;
     private LocalDateTime dateeRequest;
-    public LocalDateTime getDateeRequest() {
+    private double price;
+    public double getPrice() {
+        return price;
+    }
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+	private String rendezVous;
+    public String getRendezVous() {
+		return rendezVous;
+	}
+	public void setRendezVous(String rendezVous) {
+		this.rendezVous = rendezVous;
+	}
+	public LocalDateTime getDateeRequest() {
 		return dateeRequest;
 	}
 	public void setDateeRequest(LocalDateTime dateeRequest) {

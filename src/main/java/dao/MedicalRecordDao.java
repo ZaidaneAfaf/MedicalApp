@@ -8,5 +8,6 @@ public interface MedicalRecordDao {
     MedicalRecord getMedicalRecordById(int id);
     List<MedicalRecord> getMedicalRecordsByServiceId(int serviceId);
     boolean updateMedicalRecord(int recordId, String traitements, String remarques, String antecedentsMedicaux);
-    
+       
+      
 }

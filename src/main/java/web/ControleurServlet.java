@@ -2,6 +2,7 @@ package web;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.google.gson.Gson;
@@ -9,37 +10,47 @@ import com.google.gson.Gson;
 import dao.ConsultationRequestDaoImpl;
 import dao.MedecinDaoImpl;
 import dao.MedicalRecordDaoImpl;
+import dao.ServiceDaoImpl;
 import dao.UserDaoImpl;
 import metier.entities.ConsultationRequest;
 import metier.entities.Medecin;
 import metier.entities.MedicalRecord;
+import metier.entities.ServiceMedical;
 import metier.entities.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 public class ControleurServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String path = request.getServletPath();
-        
+
         if (path.equals("/login.do")) {
             request.getRequestDispatcher("login.jsp").forward(request, response);
-        }  else if (path.equals("/register.do")) {
+        } else if (path.equals("/register.do")) {
             request.getRequestDispatcher("register.jsp").forward(request, response);
+        } else if (path.equals("/cardDetails.do")) {
+            request.getRequestDispatcher("cardDetails.jsp").forward(request, response);
+        } else if (path.equals("/manageInvoices.do")) {
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            List<ConsultationRequest> consultations = consultationDao.getAllConsultationsWithPrices();
+            request.setAttribute("consultations", consultations);
+            request.getRequestDispatcher("manageInvoices.jsp").forward(request, response);
         } else if (path.equals("/addAccountForm.do")) {
             request.getRequestDispatcher("addAccountForm.jsp").forward(request, response);
         } else if (path.equals("/requestConsultation.do")) {
             request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
         } else if (path.equals("/viewPatientRecords.do")) {
             handleViewPatientRecords(request, response);
-        }else if (path.equals("/editAccount.do")) {
-        	handleEditAccountForm(request, response);
-        }else if (path.equals("/viewMedicalRecords.do")) {
-        	handleViewMedicalRecords(request, response);
-        }else if (path.equals("/manageConsultations.do")) {
+        } else if (path.equals("/editAccount.do")) {
+            handleEditAccountForm(request, response);
+        } else if (path.equals("/viewMedicalRecords.do")) {
+            handleViewMedicalRecords(request, response);
+        } else if (path.equals("/manageConsultations.do")) {
             ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
             String status = request.getParameter("status");
             List<ConsultationRequest> requests;
@@ -61,35 +72,78 @@ public class ControleurServlet extends HttpServlet {
             boolean isUpdated = consultationDao.updateConsultationStatusById(consultationId, newStatus);
 
             if (isUpdated) {
+                updateNaStatusCount(request); // Update the count after status change
+                int patientId = consultationDao.getConsultationRequestById(consultationId).getPatientId();
+                updateNewConsultationCountForPatient(request, patientId); // Update the new consultation count for the patient
                 response.sendRedirect("manageConsultations.do"); // Refresh the consultation list
             } else {
                 request.setAttribute("errorMessage", "Failed to update consultation status.");
                 request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
             }
-        }else if (path.equals("/updateMedicalRecord.do")) {
+        } else if (path.equals("/updateMedicalRecord.do")) {
             handleUpdateMedicalRecord(request, response);
         } else if (path.equals("/viewPatientConsultations.do")) {
             handleViewPatientConsultations(request, response);
-        }else if (path.equals("/viewAccount.do")) {
-        	handleViewAccount(request, response);
+        } else if (path.equals("/viewAccount.do")) {
+            handleViewAccount(request, response);
+        } else if (path.equals("/payInvoice.do")) {
+            HttpSession session = request.getSession(false); // Do not create a new session
+            if (session == null) {
+                response.sendRedirect("login.jsp");
+                return;
+            }
+
+            Integer patientId = (Integer) session.getAttribute("patientId");
+            if (patientId == null) {
+                response.sendRedirect("login.jsp");
+                return;
+            }
+
+            System.out.println("Patient ID: " + patientId);
+
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            List<ConsultationRequest> consultations = consultationDao.getConsultationsByPatientIdWithPrices(patientId);
+            if (consultations.isEmpty()) {
+                System.out.println("No consultations found for Patient ID: " + patientId);
+            } else {
+                consultations.forEach(consultation -> {
+                    System.out.println("Consultation - ID: " + consultation.getId() +
+                                       ", Service: " + consultation.getServiceName() +
+                                       ", Price: " + consultation.getPrice());
+                });
+            }
+
+            request.setAttribute("consultations", consultations);
+            request.setAttribute("totalPrice", consultations.stream().mapToDouble(ConsultationRequest::getPrice).sum());
+            request.getRequestDispatcher("payInvoice.jsp").forward(request, response);
         } else if (path.equals("/manageMedicalRecords.do")) {
             handleManageMedicalRecords(request, response);
         } else if (path.equals("/viewAssignedRecords.do")) {
             handleViewAssignedRecords(request, response);
-        }else if (path.equals("/manageAccounts.do")) {
-        	handleManageAccounts(request, response);
-        }  else if (path.equals("/deleteAccount.do")) {
+        } else if (path.equals("/manageAccounts.do")) {
+            handleManageAccounts(request, response);
+        } else if (path.equals("/deleteAccount.do")) {
             handleDeleteAccount(request, response);
-        }else if (path.equals("/createMedicalRecord.do")) {
+        } else if (path.equals("/createMedicalRecord.do")) {
             handleCreateMedicalRecord(request, response);
-        
-        }else if (path.equals("/viewConsultationDetails.do")) {
+        } else if (path.equals("/viewConsultationDetails.do")) {
             // Handle viewing consultation details
             int consultationId = Integer.parseInt(request.getParameter("id"));
             ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
             ConsultationRequest consultationDetails = consultationDao.getConsultationRequestById(consultationId);
             request.setAttribute("consultationDetails", consultationDetails);
-            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);}
+            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+        }else if (path.equals("/manageServices.do")) {
+            handleManageServices(request, response);
+        } else if (path.equals("/deleteService.do")) {
+            handleDeleteService(request, response);
+        } else if (path.equals("/addServiceForm.do")) {
+            request.getRequestDispatcher("addServiceForm.jsp").forward(request, response);
+        } else if (path.equals("/editServiceForm.do")) {
+            handleEditServiceForm(request, response);
+        } else if (path.equals("/generateInvoice.do")) {
+            handleGenerateInvoice(request, response);
+        }
     }
 
     @Override
@@ -98,24 +152,59 @@ public class ControleurServlet extends HttpServlet {
 
         if (path.equals("/login")) {
             try {
-				handleLogin(request, response);
-			} catch (ServletException | IOException | SQLException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-        }else if (path.equals("/addAccount.do")) {
-        	handleSubmitNewAccount(request, response);
+                handleLogin(request, response);
+            } catch (ServletException | IOException | SQLException e) {
+                e.printStackTrace();
+            }
+        } else if (path.equals("/processCardPayment.do")) {
+            int consultationId = Integer.parseInt(request.getParameter("consultationId"));
+            String cardNumber = request.getParameter("cardNumber");
+            String expiryDate = request.getParameter("expiryDate");
+            String cvv = request.getParameter("cvv");
+
+            if (cardNumber.length() == 16 && cvv.length() == 3) {
+                ConsultationRequestDaoImpl dao = new ConsultationRequestDaoImpl();
+                dao.updatePaymentStatus(consultationId, "Paid");
+                ConsultationRequest consultation = dao.getConsultationById(consultationId);
+                double price = consultation.getPrice();
+                System.out.println("Payment processed for consultation ID: " + consultationId + ", Amount: " + price);
+
+                int patientId = consultation.getPatientId();
+                updateUnpaidConsultationCountForPatient(request, patientId);
+
+                // Update the unpaid invoices count
+                updateUnpaidInvoicesCount(request);
+
+                response.sendRedirect(request.getContextPath() + "/payInvoice.do");
+            } else {
+                request.setAttribute("errorMessage", "Invalid card details. Please try again.");
+                request.getRequestDispatcher("cardDetails.jsp").forward(request, response);
+            }
+        } else if (path.equals("/addAccount.do")) {
+            handleSubmitNewAccount(request, response);
+        } else if (path.equals("/updateConsultationPrices.do")) {
+            String[] consultationIds = request.getParameterValues("consultationIds");
+            String[] prices = request.getParameterValues("prices");
+
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            for (int i = 0; i < consultationIds.length; i++) {
+                int consultationId = Integer.parseInt(consultationIds[i]);
+                double price = Double.parseDouble(prices[i]);
+                consultationDao.updateConsultationPrice(consultationId, price);
+            }
+
+            response.sendRedirect("manageInvoices.do");
         } else if (path.equals("/submitConsultationRequest")) {
             handleConsultationRequest(request, response);
         } else if (path.equals("/submitUpdatedMedicalRecord.do")) {
             handleSubmitUpdatedMedicalRecord(request, response);
         } else if (path.equals("/updateConsultationStatus.do")) {
-            handleConsultationStatusUpdate(request, response);
-        }else if (path.equals("/submitEditAccount.do")) {
-        	handleSubmitEditAccount(request, response);
+            handleUpdateConsultationStatus(request, response);
+        } else if (path.equals("/submitEditAccount.do")) {
+            handleSubmitEditAccount(request, response);
         } else if (path.equals("/submitMedicalRecord.do")) {
             handleSubmitMedicalRecord(request, response);
-        }else if (path.equals("/register")) {
+        } else if (path.equals("/register")) {
             String cin = request.getParameter("cin");
             String email = request.getParameter("email");
             String password = request.getParameter("password");
@@ -125,7 +214,6 @@ public class ControleurServlet extends HttpServlet {
             String phoneNumber = request.getParameter("phone_number");
             String dateOfBirth = request.getParameter("date_of_birth");
 
-            // Input validation
             if (cin == null || password == null || confirmPassword == null || email == null ||
                 firstName == null || lastName == null || phoneNumber == null || dateOfBirth == null) {
                 request.setAttribute("errorMessage", "All fields are required.");
@@ -136,14 +224,13 @@ public class ControleurServlet extends HttpServlet {
             } else {
                 User user = new User();
                 user.setCin(cin);
-                user.setPassword(password); // Remember to hash passwords for security in production
+                user.setPassword(password);
                 user.setEmail(email);
                 user.setFirstName(firstName);
                 user.setLastName(lastName);
                 user.setPhoneNumber(phoneNumber);
                 user.setDateOfBirth(dateOfBirth);
 
-                // Save the user as a patient
                 UserDaoImpl userDao = new UserDaoImpl();
                 boolean isUserAdded = userDao.addPatient(user);
 
@@ -154,10 +241,14 @@ public class ControleurServlet extends HttpServlet {
                     request.setAttribute("errorMessage", "Email or CIN already exists or an error occurred.");
                     request.getRequestDispatcher("register.jsp").forward(request, response);
                 }
-            }}
- 
-
+            }
+        } else if (path.equals("/addService.do")) {
+            handleAddService(request, response);
+        } else if (path.equals("/updateService.do")) {
+            handleUpdateService(request, response);
+        }
     }
+
     private void handleManageAccounts(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         UserDaoImpl userDao = new UserDaoImpl();
         String type = request.getParameter("type");
@@ -182,18 +273,25 @@ public class ControleurServlet extends HttpServlet {
     private void handleDeleteAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int userId = Integer.parseInt(request.getParameter("id"));
         String userType = request.getParameter("type"); // Should be either "doctor" or "patient"
-        
+
         UserDaoImpl userDao = new UserDaoImpl();
         boolean isDeleted = userDao.deleteAccount(userId, userType);
-        
+
         if (isDeleted) {
             request.setAttribute("successMessage", "Account deleted successfully.");
         } else {
             request.setAttribute("errorMessage", "Error deleting account.");
         }
-        
+
         // Redirect or forward back to the manage accounts page
         response.sendRedirect("manageAccounts.do"); // Adjust this path if needed
+    }
+
+    private void updateUnpaidConsultationCountForPatient(HttpServletRequest request, int patientId) {
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        int unpaidConsultationCount = consultationDao.getUnpaidConsultationCountForPatient(patientId);
+        HttpSession session = request.getSession();
+        session.setAttribute("unpaidConsultationCount", unpaidConsultationCount);
     }
 
     private void handleViewMedicalRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -215,18 +313,24 @@ public class ControleurServlet extends HttpServlet {
         request.getRequestDispatcher("viewMedicalRecords.jsp").forward(request, response);
     }
 
- // Method to display all assigned records with an update option
+    // Method to display all assigned records with an update option
     private void handleViewAssignedRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User loggedDoctor = (User) request.getSession().getAttribute("loggedUser");
-        
+
         if (loggedDoctor == null) {
             response.sendRedirect("login.jsp");
             return;
         }
 
-        int serviceId = loggedDoctor.getServiceId();
+        int doctorId = loggedDoctor.getId();
         MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
-        List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByServiceId(serviceId);
+        List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByServiceId(loggedDoctor.getServiceId());
+
+        // Mark medical records as not new
+        medicalRecordDao.markMedicalRecordsAsNotNewForDoctor(doctorId);
+
+        // Update the new medical records count for the doctor
+        updateNewMedicalRecordsCountForDoctor(request, doctorId);
 
         request.setAttribute("medicalRecords", medicalRecords);
         request.getRequestDispatcher("viewAssignedRecords.jsp").forward(request, response);
@@ -260,7 +364,6 @@ public class ControleurServlet extends HttpServlet {
         }
     }
 
-
     private void handleViewPatientConsultations(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User loggedInUser = (User) request.getSession().getAttribute("loggedUser");
 
@@ -272,16 +375,14 @@ public class ControleurServlet extends HttpServlet {
         ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
         List<ConsultationRequest> patientRequests = consultationDao.getConsultationRequestsByPatientId(loggedInUser.getId());
 
+        // Mark consultations as not new
+        consultationDao.markConsultationsAsNotNew(loggedInUser.getId());
+
+        // Update the new consultation count for the patient
+        updateNewConsultationCountForPatient(request, loggedInUser.getId());
+
         request.setAttribute("consultationRequests", patientRequests);
         request.getRequestDispatcher("patientConsultations.jsp").forward(request, response);
-    }
-
-    private void handleManageMedicalRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-        List<ConsultationRequest> validRequests = consultationDao.getValidConsultationRequests();
-
-        request.setAttribute("consultationRequests", validRequests);
-        request.getRequestDispatcher("manageMedicalRecords.jsp").forward(request, response);
     }
 
     private void handleCreateMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -306,7 +407,6 @@ public class ControleurServlet extends HttpServlet {
         }
     }
 
-
     private void handleSubmitMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         try {
             String doctorIdParam = request.getParameter("doctorId");
@@ -322,8 +422,8 @@ public class ControleurServlet extends HttpServlet {
             System.out.println("Patient ID Param: " + patientIdParam);
             System.out.println("Service ID Param: " + serviceIdParam);
 
-            if (doctorIdParam == null || doctorIdParam.isEmpty() || 
-                patientIdParam == null || patientIdParam.isEmpty() || 
+            if (doctorIdParam == null || doctorIdParam.isEmpty() ||
+                patientIdParam == null || patientIdParam.isEmpty() ||
                 serviceIdParam == null || serviceIdParam.isEmpty()) {
                 request.setAttribute("errorMessage", "Invalid or missing doctor, patient, or service ID.");
                 request.getRequestDispatcher("createMedicalRecord.jsp").forward(request, response);
@@ -364,8 +464,6 @@ public class ControleurServlet extends HttpServlet {
         }
     }
 
-
-
     private void handleViewPatientRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User loggedDoctor = (User) request.getSession().getAttribute("loggedUser");
         if (loggedDoctor == null) {
@@ -373,19 +471,21 @@ public class ControleurServlet extends HttpServlet {
             return;
         }
 
-        int serviceId = loggedDoctor.getServiceId();
-        if (serviceId == 0) {
-            request.setAttribute("errorMessage", "No service ID associated with the logged-in doctor.");
-            request.getRequestDispatcher("errorPage.jsp").forward(request, response);
-            return;
-        }
+        int doctorId = loggedDoctor.getId();
 
+        // Mark medical records as not new
         MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
-        List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByServiceId(serviceId);
+        medicalRecordDao.markMedicalRecordsAsNotNewForDoctor(doctorId);
+
+        // Update the new medical records count for the doctor
+        updateNewMedicalRecordsCountForDoctor(request, doctorId);
+
+        List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByServiceId(loggedDoctor.getServiceId());
 
         request.setAttribute("medicalRecords", medicalRecords);
         request.getRequestDispatcher("viewPatientRecords.jsp").forward(request, response);
     }
+
 
     private void handleEditAccountForm(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int id = Integer.parseInt(request.getParameter("id"));
@@ -404,6 +504,7 @@ public class ControleurServlet extends HttpServlet {
         request.setAttribute("accountType", type);
         request.getRequestDispatcher("editAccount.jsp").forward(request, response);
     }
+
     private void handleViewAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int id = Integer.parseInt(request.getParameter("id"));
         String type = request.getParameter("type");
@@ -421,7 +522,6 @@ public class ControleurServlet extends HttpServlet {
         request.setAttribute("accountType", type);
         request.getRequestDispatcher("viewAccount.jsp").forward(request, response);
     }
-
 
     private void handleSubmitEditAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int id = Integer.parseInt(request.getParameter("id"));
@@ -447,41 +547,71 @@ public class ControleurServlet extends HttpServlet {
         response.sendRedirect("manageAccounts.do?type=" + type);
     }
 
-    
-
     private void handleLogin(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException, SQLException {
         String cin = request.getParameter("cin");
         String password = request.getParameter("password");
 
         UserDaoImpl userDao = new UserDaoImpl();
-        User user;
-        try {
-            user = userDao.verifyUser(cin, password);
-        } catch (SQLException e) {
-            e.printStackTrace();
-            request.setAttribute("errorMessage", "An error occurred while trying to log you in. Please try again later.");
-            request.getRequestDispatcher("login.jsp").forward(request, response);
-            return;
-        }
+        User user = userDao.verifyUser(cin, password);
 
         if (user != null) {
-            request.getSession().setAttribute("loggedUser", user);
+            HttpSession session = request.getSession();
+            session.setAttribute("loggedUser", user); // Store the user object in session
+            session.setAttribute("patientId", user.getId()); // Assuming `getId()` returns the patient ID
+
+            String username;
             if (userDao.isAdmin(user)) {
+                User admin = userDao.getAdminbyId(user.getId());
+                username = admin.getFirstName() + " " + admin.getLastName();
+            } else if (userDao.isPatient(user)) {
+                username = user.getFirstName() + " " + user.getLastName();
+            } else if (userDao.isDoctor(user)) {
+                User doctor = userDao.getDoctorById(user.getId());
+                username = doctor.getFirstName() + " " + doctor.getLastName();
+                int serviceId = userDao.getServiceIdByUserId(user.getId());
+                user.setServiceId(serviceId);
+                session.setAttribute("serviceId", serviceId);
+            } else {
+                username = "Unknown";
+            }
+            session.setAttribute("username", username);
+
+            if (userDao.isAdmin(user)) {
+                // Get the count of N/A status consultation requests
+                updateNaStatusCount(request);
+
+                // Update the unpaid invoices count
+                updateUnpaidInvoicesCount(request);
+
                 request.getRequestDispatcher("adminHome.jsp").forward(request, response);
             } else if (userDao.isPatient(user)) {
+                System.out.println("Patient logged in with ID: " + user.getId());
+
+                // Update the new consultation count for the patient
+                updateNewConsultationCountForPatient(request, user.getId());
+
+                // Update the unpaid consultation count for the patient
+                updateUnpaidConsultationCountForPatient(request, user.getId());
+
                 request.getRequestDispatcher("patientHome.jsp").forward(request, response);
             } else if (userDao.isDoctor(user)) {
                 int serviceId = userDao.getServiceIdByUserId(user.getId());
                 user.setServiceId(serviceId);
-                System.out.println("Service ID for logged doctor: " + serviceId);
+                session.setAttribute("serviceId", serviceId); // Store the service ID in session
+
+                // Update the new medical records count for the doctor
+                updateNewMedicalRecordsCountForDoctor(request, user.getId());
+
+                System.out.println("Doctor logged in with Service ID: " + serviceId);
                 request.getRequestDispatcher("doctorHome.jsp").forward(request, response);
             }
+
         } else {
             request.setAttribute("errorMessage", "Invalid CIN or password.");
             request.getRequestDispatcher("login.jsp").forward(request, response);
         }
     }
-    
+
     private void handleConsultationRequest(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User user = (User) request.getSession().getAttribute("loggedUser");
 
@@ -499,6 +629,7 @@ public class ControleurServlet extends HttpServlet {
         boolean isRequestSaved = userDao.addConsultationRequest(user.getId(), idService, status, mutuelle == 1);
 
         if (isRequestSaved) {
+            updateNaStatusCount(request); // Update the count after new request
             request.setAttribute("successMessage", "Your consultation request has been submitted.");
             request.getRequestDispatcher("patientHome.jsp").forward(request, response);
         } else {
@@ -506,7 +637,7 @@ public class ControleurServlet extends HttpServlet {
             request.getRequestDispatcher("requestConsultation.jsp").forward(request, response);
         }
     }
-    
+
     private void handleSubmitNewAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String type = request.getParameter("type"); // 'patient' or 'doctor'
 
@@ -545,30 +676,218 @@ public class ControleurServlet extends HttpServlet {
         }
     }
 
-
-
-
-
-
-    private void handleConsultationStatusUpdate(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    private void handleUpdateConsultationStatus(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int consultationId = Integer.parseInt(request.getParameter("id"));
         String newStatus = request.getParameter("status");
+        String appointmentDate = request.getParameter("appointmentDate"); // Capture date input
+        String appointmentTime = request.getParameter("appointmentTime"); // Capture time input
 
-        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-        boolean isUpdated = consultationDao.updateConsultationStatusById(consultationId, newStatus);
-
-        if (isUpdated) {
-            request.setAttribute("successMessage", "Consultation status updated successfully.");
-        } else {
-            request.setAttribute("errorMessage", "Failed to update consultation status.");
+        if (appointmentDate == null || appointmentTime == null || appointmentDate.isEmpty() || appointmentTime.isEmpty()) {
+            request.setAttribute("errorMessage", "Appointment date and time must be provided.");
+            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+            return;
         }
 
-        List<ConsultationRequest> requests = consultationDao.getAllConsultationRequests();
-        request.setAttribute("consultationRequests", requests);
-        request.getRequestDispatcher("manageConsultations.jsp").forward(request, response);
+        String fullAppointmentDateTime = appointmentDate + " " + appointmentTime;
+
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        if (consultationDao.isAppointmentTaken(consultationId, fullAppointmentDateTime)) {
+            request.setAttribute("errorMessage", "This date and time are already assigned to another consultation.");
+            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+            return;
+        }
+
+        boolean isUpdated = consultationDao.updateConsultationStatusWithDate(consultationId, newStatus, fullAppointmentDateTime);
+
+        if (isUpdated) {
+            updateNaStatusCount(request); // Update the count after status change
+
+            // Update the new consultation count for the patient only if the status is "Validé" or "Non validé"
+            if ("Validé".equals(newStatus) || "Non validé".equals(newStatus)) {
+                int patientId = consultationDao.getConsultationRequestById(consultationId).getPatientId();
+                updateNewConsultationCountForPatient(request, patientId); // Update the new consultation count for the patient
+            }
+
+            // Update the unpaid invoices count
+            updateUnpaidInvoicesCount(request);
+
+            response.sendRedirect("manageConsultations.do");
+        } else {
+            request.setAttribute("errorMessage", "Failed to update consultation status.");
+            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+        }
     }
 
-    
+    private void updateNaStatusCount(HttpServletRequest request) {
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        int naStatusCount = consultationDao.getConsultationRequestsByStatus("N/A").size();
+        HttpSession session = request.getSession();
+        session.setAttribute("naStatusCount", naStatusCount);
+    }
 
+    private void updateNewConsultationCountForPatient(HttpServletRequest request, int patientId) {
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        int newConsultationCount = consultationDao.getNewConsultationRequestsCountByPatientId(patientId);
+        HttpSession session = request.getSession();
+        session.setAttribute("newConsultationCount", newConsultationCount);
+    }
 
+    private void handleManageMedicalRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        List<ConsultationRequest> validRequests = consultationDao.getValidConsultationRequests();
+
+        request.setAttribute("consultationRequests", validRequests);
+        request.getRequestDispatcher("manageMedicalRecords.jsp").forward(request, response);
+    }
+
+    private void handleManageServices(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // Créer un objet DAO pour interagir avec la base de données
+        ServiceDaoImpl serviceDao = new ServiceDaoImpl();
+
+        // Récupérer tous les services médicaux depuis la base de données
+        List<ServiceMedical> services = serviceDao.getAllServices();
+
+        // Vérifier si la liste des services est vide ou contient des données
+        if (services != null && !services.isEmpty()) {
+            // Afficher un message dans la console indiquant que des services ont été récupérés
+            System.out.println("Services récupérés :");
+
+            // Parcourir la liste des services et afficher les détails de chaque service dans la console
+            for (ServiceMedical service : services) {
+                System.out.println("ID: " + service.getId() + ", Nom: " + service.getNomService());
+            }
+        } else {
+            // Afficher un message dans la console indiquant qu'aucun service n'a été récupéré
+            System.out.println("Aucun service récupéré depuis la base de données.");
+        }
+
+        // Ajouter la liste des services à la requête pour qu'elle soit accessible dans la JSP
+        request.setAttribute("services", services);
+
+        // Rediriger vers la JSP pour afficher la liste des services
+        request.getRequestDispatcher("/manageServices.jsp").forward(request, response);
+    }
+    private void handleDeleteService(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int serviceId = Integer.parseInt(request.getParameter("id"));
+        System.out.println("Deleting service with ID: " + serviceId);
+        ServiceDaoImpl serviceDao = new ServiceDaoImpl();
+        boolean isDeleted = serviceDao.deleteServiceById(serviceId);
+
+        if (isDeleted) {
+            request.setAttribute("successMessage", "Service deleted successfully.");
+            System.out.println("Service deleted successfully.");
+        } else {
+            // Message d'erreur plus explicite
+            request.setAttribute("errorMessage", "Error deleting service. Please ensure that consultations, doctors, and medical records are properly updated.");
+            System.out.println("Error deleting service.");
+        }
+
+        // Redirection après la tentative de suppression
+        handleManageServices(request, response);
+    }
+
+    private void handleEditServiceForm(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int serviceId = Integer.parseInt(request.getParameter("id"));
+        ServiceDaoImpl serviceDao = new ServiceDaoImpl();
+        ServiceMedical service = serviceDao.getServiceById(serviceId);
+
+        if (service != null) {
+            request.setAttribute("service", service);
+            request.getRequestDispatcher("editServiceForm.jsp").forward(request, response);
+        } else {
+            request.setAttribute("errorMessage", "Service not found.");
+            request.getRequestDispatcher("manageServices.jsp").forward(request, response);
+        }
+    }
+
+    private void handleAddService(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String nomService = request.getParameter("nomService");
+        double price = Double.parseDouble(request.getParameter("price"));
+
+        ServiceDaoImpl serviceDao = new ServiceDaoImpl();
+        boolean isAdded = serviceDao.addService(nomService, price);
+
+        if (isAdded) {
+            request.setAttribute("successMessage", "Service added successfully.");
+        } else {
+            request.setAttribute("errorMessage", "Failed to add service.");
+        }
+
+        response.sendRedirect(request.getContextPath() + "/manageServices.do");
+    }
+
+    private void handleUpdateService(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // Récupérer l'ID du service à partir des paramètres de la requête
+        int serviceId = Integer.parseInt(request.getParameter("id"));
+
+        // Récupérer le nom du service à partir des paramètres de la requête
+        String nomService = request.getParameter("nomService");
+
+        // Récupérer le prix du service à partir des paramètres de la requête et le convertir en double
+        double price = Double.parseDouble(request.getParameter("price"));
+
+        // Créer un objet DAO pour interagir avec la base de données
+        ServiceDaoImpl serviceDao = new ServiceDaoImpl();
+
+        // Mettre à jour le service dans la base de données avec les nouvelles informations
+        boolean isUpdated = serviceDao.updateService(serviceId, nomService, price);
+
+        // Vérifier si la mise à jour a réussi
+        if (isUpdated) {
+            // Définir un message de succès si la mise à jour a réussi
+            request.setAttribute("successMessage", "Service updated successfully.");
+        } else {
+            // Définir un message d'erreur si la mise à jour a échoué
+            request.setAttribute("errorMessage", "Failed to update service.");
+        }
+
+        // Rediriger l'utilisateur vers la page de gestion des services
+        response.sendRedirect(request.getContextPath() + "/manageServices.do");
+    }
+
+    private void handleGenerateInvoice(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        try {
+            int consultationId = Integer.parseInt(request.getParameter("consultationId"));
+            System.out.println("Generating invoice for consultation ID: " + consultationId);
+
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            ServiceDaoImpl serviceDao = new ServiceDaoImpl();
+
+            int serviceId = consultationDao.getServiceIdByConsultationId(consultationId);
+            System.out.println("Service ID: " + serviceId);
+
+            double servicePrice = serviceDao.getServicePriceById(serviceId);
+            System.out.println("Service Price: " + servicePrice);
+
+            boolean isUpdated = consultationDao.updateConsultationPrice(consultationId, servicePrice);
+            System.out.println("Consultation price updated: " + isUpdated);
+
+            if (isUpdated) {
+                int patientId = consultationDao.getConsultationRequestById(consultationId).getPatientId();
+                updateUnpaidConsultationCountForPatient(request, patientId);
+                response.sendRedirect("manageInvoices.do");
+            } else {
+                request.setAttribute("errorMessage", "Failed to generate invoice.");
+                request.getRequestDispatcher("manageInvoices.jsp").forward(request, response);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("errorMessage", "An error occurred while generating the invoice.");
+            request.getRequestDispatcher("manageInvoices.jsp").forward(request, response);
+        }
+    }
+
+    private void updateUnpaidInvoicesCount(HttpServletRequest request) {
+        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+        int unpaidInvoicesCount = consultationDao.getUnpaidInvoicesCount();
+        HttpSession session = request.getSession();
+        session.setAttribute("unpaidInvoicesCount", unpaidInvoicesCount);
+    }
+
+    private void updateNewMedicalRecordsCountForDoctor(HttpServletRequest request, int doctorId) {
+        MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+        int newMedicalRecordsCount = medicalRecordDao.getNewMedicalRecordsCountForDoctor(doctorId);
+        HttpSession session = request.getSession();
+        session.setAttribute("newMedicalRecordsCount", newMedicalRecordsCount);
+    }
 }

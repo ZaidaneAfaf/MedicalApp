@@ -348,6 +348,31 @@ public class UserDaoImpl implements UserDao{
         }
     }
 
+
+
+	@Override
+	public User getAdminbyId(int id) {
+        String sql = "SELECT * FROM administrateur WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                User admin = new User();
+                admin.setId(rs.getInt("id"));
+                admin.setCin(rs.getString("cin"));
+                admin.setFirstName(rs.getString("nom"));
+                admin.setLastName(rs.getString("prenom"));
+                admin.setEmail(rs.getString("email"));
+                admin.setPhoneNumber(rs.getString("telephone"));
+                admin.setPassword(rs.getString("mot_de_passe"));
+                return admin;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    
+	}
 	
 
 

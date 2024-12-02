@@ -9,7 +9,7 @@ public class SingletonConnection {
 		try {
 			Class.forName("com.mysql.jdbc.Driver");
 			connection=DriverManager.getConnection
-					("jdbc:mysql://localhost:3306/S3","root","");
+					("jdbc:mysql://localhost:3306/projets3","root","");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

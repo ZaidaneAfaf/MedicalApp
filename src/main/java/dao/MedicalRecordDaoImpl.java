@@ -58,8 +58,9 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
 
     public List<MedicalRecord> getMedicalRecordsByPatientId(int patientId) {
         List<MedicalRecord> records = new ArrayList<>();
-        String sql = "SELECT m.id, m.traitements, m.remarques, m.antecedents_medicaux " +
+        String sql = "SELECT m.traitements, m.remarques, m.antecedents_medicaux, s.nom_service AS serviceName " +
                      "FROM dossier_medical m " +
+                     "JOIN service_medical s ON m.id_service = s.id " +
                      "WHERE m.id_patient = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -67,10 +68,10 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 MedicalRecord record = new MedicalRecord();
-                record.setId(rs.getInt("id"));
                 record.setTraitements(rs.getString("traitements"));
                 record.setRemarques(rs.getString("remarques"));
                 record.setAntecedentsMedicaux(rs.getString("antecedents_medicaux"));
+                record.setServiceName(rs.getString("serviceName")); // Set service name
                 records.add(record);
             }
         } catch (SQLException e) {
@@ -78,6 +79,7 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
         }
         return records;
     }
+
 
     public MedicalRecord getMedicalRecordById(int recordId) {
         MedicalRecord record = null;
@@ -175,7 +177,34 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
             System.out.println("SQL Exception during insertion: " + e.getMessage());
             e.printStackTrace();
             return false;
-        }
+       
+       }
     }
 	
+    // Méthode pour récupérer le nombre de nouveaux dossiers pour un médecin
+    public int getNewMedicalRecordsCountForDoctor(int doctorId) {
+        String sql = "SELECT COUNT(*) AS count FROM dossier_medical WHERE id_medecin = ? AND is_new = TRUE";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, doctorId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("count");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    // Méthode pour marquer les dossiers comme non nouveaux pour un médecin
+    public void markMedicalRecordsAsNotNewForDoctor(int doctorId) {
+        String sql = "UPDATE dossier_medical SET is_new = FALSE WHERE id_medecin = ? AND is_new = TRUE";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, doctorId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 }

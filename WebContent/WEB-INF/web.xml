@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-         xmlns="https://jakarta.ee/xml/ns/jakartaee" 
+<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
   <display-name>S3</display-name>
-  
+
   <!-- Define the servlet -->
   <servlet>
       <servlet-name>ControleurServlet</servlet-name>
@@ -13,17 +13,23 @@
   </servlet>
 
   <!-- Map the servlet to URLs -->
-  <servlet-mapping>
+<servlet-mapping>
     <servlet-name>ControleurServlet</servlet-name>
     <url-pattern>/login.do</url-pattern>
     <url-pattern>/login</url-pattern>
     <url-pattern>/register</url-pattern>
     <url-pattern>/register.do</url-pattern>
+    <url-pattern>/processPayment.do</url-pattern>
+    <url-pattern>/processCardPayment.do</url-pattern>
+    <url-pattern>/cardDetails.do</url-pattern>
+    <url-pattern>/payInvoice.do</url-pattern>
     <url-pattern>/requestConsultation.do</url-pattern>
     <url-pattern>/viewPatientRecords.do</url-pattern>
     <url-pattern>/submitConsultationRequest</url-pattern>
+    <url-pattern>/manageInvoices.do</url-pattern>
     <url-pattern>/manageConsultations.do</url-pattern>
     <url-pattern>/viewPatientConsultations.do</url-pattern>
+    <url-pattern>/updateConsultationPrices.do</url-pattern>
     <url-pattern>/viewConsultationDetails.do</url-pattern>
     <url-pattern>/manageMedicalRecords.do</url-pattern>
     <url-pattern>/viewAssignedRecords.do</url-pattern>
@@ -40,11 +46,15 @@
     <url-pattern>/editAccount.do</url-pattern>
     <url-pattern>/viewAccount.do</url-pattern>
     <url-pattern>/submitEditAccount.do</url-pattern>
-  </servlet-mapping>
-
-  <!-- Add CORS filter -->
- 
-  
-  
-  
+    <url-pattern>/manageServices.do</url-pattern>
+      <url-pattern>/editServiceForm.do</url-pattern>
+      <url-pattern>/deleteService.do</url-pattern>
+      <url-pattern>/addService.do</url-pattern>
+      <url-pattern>/submitAddService.do</url-pattern>
+      <url-pattern>/submitEditService.do</url-pattern>
+       <url-pattern>/updateService.do</url-pattern>
+       <url-pattern>/addServiceForm.do</url-pattern>
+       <url-pattern>/generateInvoice.do</url-pattern>
+</servlet-mapping>
+  <!-- Define the welcome file list -->
 </web-app>

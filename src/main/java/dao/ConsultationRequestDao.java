@@ -10,4 +10,7 @@ public interface ConsultationRequestDao {
     boolean updateConsultationStatusById(int id, String status);
     List<ConsultationRequest> getConsultationRequestsByStatus(String status);
     List<ConsultationRequest> getValidConsultationRequests();
+    List<ConsultationRequest> getConsultationsByPatientIdWithPrices(int patientId);
+    void updateConsultationStatus(int consultationId, String status);
+    ConsultationRequest getConsultationById(int consultationId);
 }

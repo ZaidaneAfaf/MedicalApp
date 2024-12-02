@@ -7,7 +7,16 @@ public class MedicalRecord {
     private int patientId;
     private int doctorId;
     private int serviceId;
-    private String patientName;
+    private String serviceName;
+    public String getServiceName() {
+		return serviceName;
+	}
+
+	public void setServiceName(String serviceName) {
+		this.serviceName = serviceName;
+	}
+
+	private String patientName;
     public String getPatientName() {
 		return patientName;
 	}

@@ -12,6 +12,7 @@ public interface UserDao {
     User verifyUser(String cin, String password) throws SQLException;
     User getPatientById(int id);
     User getDoctorById(int id);
+    User getAdminbyId( int id);
     List<User> getAllPatients();
     List<User> getAllDoctors();
     boolean deleteAccount(int userId, String type);
