@@ -41,7 +41,7 @@ public class ConsultationRequestDaoImpl implements ConsultationRequestDao {
                      "FROM demande_consultation c " +
                      "JOIN patient p ON c.id_patient = p.id " +
                      "JOIN service_medical s ON c.id_service = s.id " +
-                     "WHERE c.statut = 'Validé'";
+                     "WHERE c.statut = 'Valide'";
 
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -217,7 +217,7 @@ public class ConsultationRequestDaoImpl implements ConsultationRequestDao {
     }
 
     public boolean updateConsultationStatusWithDate(int consultationId, String newStatus, String appointmentDateTime) {
-        String sql = "UPDATE demande_consultation SET statut = ?, date_rdv = ?, isNew = CASE WHEN ? IN ('Validé', 'Non validé') THEN TRUE ELSE FALSE END WHERE id = ?";
+        String sql = "UPDATE demande_consultation SET statut = ?, date_rdv = ?, isNew = CASE WHEN ? IN ('Valide', 'Non valide') THEN TRUE ELSE FALSE END WHERE id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, newStatus);
             ps.setString(2, appointmentDateTime);
@@ -235,7 +235,7 @@ public class ConsultationRequestDaoImpl implements ConsultationRequestDao {
         String sql = "SELECT COUNT(*) AS count "
                    + "FROM demande_consultation dc "
                    + "WHERE CONCAT(dc.appointment_date, ' ', dc.appointment_time) = ? "
-                   + "AND dc.id != ? AND dc.statut = 'Validé'";
+                   + "AND dc.id != ? AND dc.statut = 'Valide'";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, appointmentDateTime);
@@ -255,7 +255,7 @@ public class ConsultationRequestDaoImpl implements ConsultationRequestDao {
 
     @Override
     public boolean updateConsultationStatusById(int consultationId, String newStatus) {
-        String sql = "UPDATE demande_consultation SET statut = ?, isNew = CASE WHEN ? IN ('Valide', 'Non validé') THEN TRUE ELSE FALSE END WHERE id = ?";
+        String sql = "UPDATE demande_consultation SET statut = ?, isNew = CASE WHEN ? IN ('Valide', 'Non valide') THEN TRUE ELSE FALSE END WHERE id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, newStatus);
             ps.setString(2, newStatus);
@@ -295,7 +295,7 @@ public class ConsultationRequestDaoImpl implements ConsultationRequestDao {
                      "FROM demande_consultation dc " +
                      "JOIN patient p ON dc.id_patient = p.id " +
                      "JOIN service_medical s ON dc.id_service = s.id " +
-                     "WHERE dc.statut = 'Validé'";  // Ensure you filter for valid requests only
+                     "WHERE dc.statut = 'Valide'";  // Ensure you filter for valid requests only
 
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -420,7 +420,7 @@ public int getServiceIdByConsultationId(int consultationId) {
 }
 
 public int getUnpaidConsultationCountForPatient(int patientId) {
-    String sql = "SELECT COUNT(*) AS count FROM demande_consultation WHERE id_patient = ? AND statut = 'Validé' AND status_payment = 'unpaid'";
+    String sql = "SELECT COUNT(*) AS count FROM demande_consultation WHERE id_patient = ? AND statut = 'Valide' AND status_payment = 'unpaid'";
     try (PreparedStatement ps = connection.prepareStatement(sql)) {
         ps.setInt(1, patientId);
         ResultSet rs = ps.executeQuery();
@@ -433,7 +433,7 @@ public int getUnpaidConsultationCountForPatient(int patientId) {
     return 0;
 }
 public int getUnpaidInvoicesCount() {
-    String sql = "SELECT COUNT(*) AS count FROM demande_consultation WHERE statut = 'Validé' AND status_payment = 'unpaid'";
+    String sql = "SELECT COUNT(*) AS count FROM demande_consultation WHERE statut = 'Valide' AND status_payment = 'unpaid'";
     try (PreparedStatement ps = connection.prepareStatement(sql);
          ResultSet rs = ps.executeQuery()) {
         if (rs.next()) {

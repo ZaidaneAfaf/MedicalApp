@@ -49,7 +49,7 @@
                         name="status"
                         class="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500"
                     >
-                        <option value="Validé" ${consultationDetails.status == 'Validé' ? 'selected' : ''}>Validé</option>
+                        <option value="Valide" ${consultationDetails.status == 'Validé' ? 'selected' : ''}>Valide</option>
                     </select>
                 </div>
 

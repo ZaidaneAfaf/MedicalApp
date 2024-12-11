@@ -56,5 +56,8 @@
        <url-pattern>/addServiceForm.do</url-pattern>
        <url-pattern>/generateInvoice.do</url-pattern>
 </servlet-mapping>
-  <!-- Define the welcome file list -->
+  
+    <welcome-file-list>
+      <welcome-file>login.jsp</welcome-file>
+  </welcome-file-list>
 </web-app>

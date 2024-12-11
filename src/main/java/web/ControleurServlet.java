@@ -703,7 +703,7 @@ public class ControleurServlet extends HttpServlet {
             updateNaStatusCount(request); // Update the count after status change
 
             // Update the new consultation count for the patient only if the status is "Validé" or "Non validé"
-            if ("Validé".equals(newStatus) || "Non validé".equals(newStatus)) {
+            if ("Valide".equals(newStatus) || "Non valide".equals(newStatus)) {
                 int patientId = consultationDao.getConsultationRequestById(consultationId).getPatientId();
                 updateNewConsultationCountForPatient(request, patientId); // Update the new consultation count for the patient
             }

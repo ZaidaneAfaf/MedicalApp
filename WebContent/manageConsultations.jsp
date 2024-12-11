@@ -56,8 +56,8 @@
                     <select name="status" id="statusFilter" class="p-2 bg-gray-50 border rounded-md text-gray-700 shadow-sm focus:ring-teal-500 focus:border-teal-500 w-full" onchange="this.form.submit()">
                         <option value="">All</option>
                         <option value="N/A" ${statusFilter == 'N/A' ? 'selected' : ''}>N/A</option>
-                        <option value="Validé" ${statusFilter == 'Validé' ? 'selected' : ''}>Valid</option>
-                        <option value="Non Validé" ${statusFilter == 'Non Validé' ? 'selected' : ''}>Non Validé</option>
+                        <option value="Valide" ${statusFilter == 'Valide' ? 'selected' : ''}>Valid</option>
+                        <option value="Non Valide" ${statusFilter == 'Non Valide' ? 'selected' : ''}>Non Valide</option>
                     </select>
                 </form>
             </div>
@@ -78,7 +78,7 @@
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         <c:forEach var="request" items="${consultationRequests}">
-                            <tr class="${request.status == 'Validé' ? 'status-valid' : request.status == 'Non Validé' ? 'status-invalid' : 'status-na'}">
+                            <tr class="${request.status == 'Valide' ? 'status-valid' : request.status == 'Non Valide' ? 'status-invalid' : 'status-na'}">
                                 <td class="py-3 px-4 text-gray-800">${request.patientName}</td>
                                 <td class="py-3 px-4 text-gray-800">${request.serviceName}</td>
                                 <td class="py-3 px-4 text-gray-800">${request.dateRequest}</td>
@@ -95,7 +95,7 @@
                                 <td class="py-3 px-4 text-gray-800">${request.status}</td>
                                 <td class="py-3 px-4 text-gray-800">${request.mutuelle ? 'Yes' : 'No'}</td>
                                 <td class="py-3 px-4 flex justify-center gap-3">
-                                    <a href="updateConsultationStatus.do?id=${request.id}&status=Non Validé" class="btn-bg text-white px-3 py-1 rounded-md shadow-sm hover:bg-blue-700 transition text-center">Non Validé</a>
+                                    <a href="updateConsultationStatus.do?id=${request.id}&status=Non Valide" class="btn-bg text-white px-3 py-1 rounded-md shadow-sm hover:bg-blue-700 transition text-center">Non Valide</a>
                                     <a href="viewConsultationDetails.do?id=${request.id}" class="btn-bg text-white px-3 py-1 rounded-md shadow-sm hover:bg-blue-700 transition text-center">View Details</a>
                                 </td>
                             </tr>
