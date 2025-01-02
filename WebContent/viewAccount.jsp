@@ -4,7 +4,7 @@
 <head>
     <title>View Account</title>
     <!-- Ajout de Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <!-- Ajout de particles.js -->
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <style>
@@ -31,15 +31,66 @@
             height: 100%;
             z-index: -1;
         }
+
+        .bg-custom-green {
+            background-color: #02b898; /* Couleur de la sidebar */
+        }
+
+        body {
+            background-color: #f0f0f0; /* Couleur de fond légèrement grise */
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-gradient-to-r from-[#E3F2FD] via-[#5271FF] to-[#E3F2FD]">
+<body class="min-h-screen flex">
 
     <!-- Particles Background -->
     <div id="particles-js"></div>
 
+    <!-- Sidebar -->
+    <div class="w-64 bg-custom-green text-white p-4">
+        <h2 class="text-2xl font-bold mb-6">Admin Panel</h2>
+        <ul class="space-y-4">
+            <li>
+                <a href="${pageContext.request.contextPath}/manageAccounts.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Manage Accounts
+                </a>
+            </li>
+            <li>
+                <a href="${pageContext.request.contextPath}/manageConsultations.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200 relative">
+                    Manage Consultations
+                    <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">
+                        ${sessionScope.naStatusCount}
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="${pageContext.request.contextPath}/manageMedicalRecords.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Manage Medical Records
+                </a>
+            </li>
+            <li>
+                <a href="manageInvoices.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200 relative">
+                    Manage Invoices
+                    <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">
+                        ${sessionScope.unpaidInvoicesCount}
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="${pageContext.request.contextPath}/manageServices.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Manage Medical Services
+                </a>
+            </li>
+            <li>
+                <a href="logout.jsp" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+
     <!-- Main Content -->
-    <div class="flex-grow flex items-center justify-center p-6">
+    <div class="flex-grow flex items-center justify-center p-6 form-container">
         <div class="bg-white shadow-md rounded-lg p-8 w-full max-w-md animate-fade-in flex flex-col">
             <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">
                 View ${accountType == 'doctor' ? 'Doctor' : 'Patient'} Account
@@ -99,7 +150,7 @@
             <!-- Buttons -->
             <div class="text-center mt-6">
                 <a href="manageAccounts.do?type=${accountType}"
-                   class="bg-blue-600 text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 transition-all">
+                   class="bg-custom-green text-white px-4 py-2 rounded-md shadow-md hover:bg-[#018a73] hover:shadow-lg transform hover:-translate-y-1 transition-all">
                     Back to Manage Accounts
                 </a>
             </div>
@@ -118,7 +169,7 @@
                     }
                 },
                 "color": {
-                    "value": "#ffffff"
+                    "value": "#02b898" // Couleur de la sidebar
                 },
                 "shape": {
                     "type": "circle",
@@ -136,17 +187,17 @@
                     }
                 },
                 "opacity": {
-                    "value": 0.8,
+                    "value": 0.5,
                     "random": false,
                     "anim": {
                         "enable": false,
                         "speed": 1,
-                        "opacity_min": 0.4,
+                        "opacity_min": 0.1,
                         "sync": false
                     }
                 },
                 "size": {
-                    "value": 5,
+                    "value": 8, // Augmenter encore la taille des particules
                     "random": true,
                     "anim": {
                         "enable": false,
@@ -158,13 +209,13 @@
                 "line_linked": {
                     "enable": true,
                     "distance": 150,
-                    "color": "#ffffff",
-                    "opacity": 0.8,
+                    "color": "#02b898", // Couleur de la sidebar pour les lignes
+                    "opacity": 0.4,
                     "width": 1
                 },
                 "move": {
                     "enable": true,
-                    "speed": 2,
+                    "speed": 2, // Ralentir le mouvement des particules
                     "direction": "none",
                     "random": false,
                     "straight": false,
@@ -182,7 +233,7 @@
                 "events": {
                     "onhover": {
                         "enable": true,
-                        "mode": "repulse"
+                        "mode": "grab"
                     },
                     "onclick": {
                         "enable": true,
@@ -192,7 +243,7 @@
                 },
                 "modes": {
                     "grab": {
-                        "distance": 400,
+                        "distance": 140,
                         "line_linked": {
                             "opacity": 1
                         }

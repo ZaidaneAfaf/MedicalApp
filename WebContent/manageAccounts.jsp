@@ -4,8 +4,8 @@
 <html>
 <head>
     <title>Manage Accounts</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <style>
-
         /* Couleur de fond pour la navbar */
         .navbar-bg {
             background: #5271FF;
@@ -13,27 +13,87 @@
 
         /* Couleur pour les noms de colonnes */
         .header-bg {
-            background: #5271FF;
+            background: #02b898; /* Couleur de la sidebar */
         }
 
         /* Couleur pour les boutons */
         .btn-bg {
-            background: #5271FF;
+            background: #02b898; /* Couleur de la sidebar */
+        }
+
+        .bg-custom-green {
+            background-color: #02b898; /* Couleur de la sidebar */
+        }
+
+        #particles-js {
+            position: absolute;
+            width: calc(100% - 16rem); /* Adjust width to avoid sidebar */
+            height: 100%;
+            left: 16rem; /* Adjust left position to avoid sidebar */
+            top: 0;
+            z-index: 1; /* Ensure particles are behind the form but above the background */
+        }
+
+        .form-container {
+            position: relative;
+            z-index: 2; /* Ensure the form is above the particles */
+        }
+
+        body {
+            background-color: #f0f0f0; /* Couleur de fond légèrement grise */
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-gradient-to-r from-[#E3F2FD] via-[#5271FF] to-[#E3F2FD]">
+<body class="min-h-screen flex">
 
     <!-- Particles Background -->
     <div id="particles-js"></div>
 
-    <!-- Logo en haut à gauche -->
-    <div class="absolute top-4 left-4">
-        <img src="${pageContext.request.contextPath}/autrec.png" alt="Hospital Logo" class="w-48 h-48 object-contain">
+    <!-- Sidebar -->
+    <div class="w-64 bg-custom-green text-white p-4">
+        <h2 class="text-2xl font-bold mb-6">Admin Panel</h2>
+        <ul class="space-y-4">
+            <li>
+                <a href="${pageContext.request.contextPath}/manageAccounts.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Manage Accounts
+                </a>
+            </li>
+            <li>
+                <a href="${pageContext.request.contextPath}/manageConsultations.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200 relative">
+                    Manage Consultations
+                    <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">
+                        ${sessionScope.naStatusCount}
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="${pageContext.request.contextPath}/manageMedicalRecords.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Manage Medical Records
+                </a>
+            </li>
+            <li>
+                <a href="manageInvoices.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200 relative">
+                    Manage Invoices
+                    <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">
+                        ${sessionScope.unpaidInvoicesCount}
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="${pageContext.request.contextPath}/manageServices.do" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Manage Medical Services
+                </a>
+            </li>
+            <li>
+                <a href="logout.jsp" class="block py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                    Logout
+                </a>
+            </li>
+        </ul>
     </div>
 
     <!-- Main Content -->
-    <div class="flex-grow flex items-center justify-center p-6">
+    <div class="flex-grow flex items-center justify-center p-6 form-container">
         <div class="bg-white shadow-md rounded-lg p-8 w-full max-w-4xl animate-fade-in flex flex-col overflow-hidden">
             <h2 class="text-2xl font-bold mb-4 text-gray-800 text-center">Manage Accounts</h2>
 
@@ -48,8 +108,8 @@
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap justify-end gap-2 mb-4">
-                <a href="${pageContext.request.contextPath}/addPatient.jsp" class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 transition-all">Add Patient</a>
-                <a href="${pageContext.request.contextPath}/addDoctor.jsp" class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 transition-all">Add Doctor</a>
+                <a href="${pageContext.request.contextPath}/addPatient.jsp" class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-[#018a73] hover:shadow-lg transform hover:-translate-y-1 transition-all">Add Patient</a>
+                <a href="${pageContext.request.contextPath}/addDoctor.jsp" class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-[#018a73] hover:shadow-lg transform hover:-translate-y-1 transition-all">Add Doctor</a>
             </div>
 
             <!-- Account Table -->
@@ -77,7 +137,7 @@
                                     <div class="flex space-x-4">
                                         <!-- View Button -->
                                         <a href="viewAccount.do?id=${account.id}&type=${accountType}"
-                                           class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 transition-all flex items-center space-x-2">
+                                           class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-[#018a73] hover:shadow-lg transform hover:-translate-y-1 transition-all flex items-center space-x-2">
                                             <!-- Icon View -->
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
                                                 <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
@@ -87,7 +147,7 @@
                                         </a>
                                         <!-- Edit Button -->
                                         <a href="editAccount.do?id=${account.id}&type=${accountType}"
-                                           class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 transition-all flex items-center space-x-2">
+                                           class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-[#018a73] hover:shadow-lg transform hover:-translate-y-1 transition-all flex items-center space-x-2">
                                             <!-- Icon Edit -->
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
                                                 <path d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 0 0 0-3.712ZM19.513 8.199l-3.712-3.712-8.4 8.4a5.25 5.25 0 0 0-1.32 2.214l-.8 2.685a.75.75 0 0 0 .933.933l2.685-.8a5.25 5.25 0 0 0 2.214-1.32l8.4-8.4Z" />
@@ -115,10 +175,124 @@
 
             <!-- Back to Home Button -->
             <div class="text-center mt-4">
-                <a href="${pageContext.request.contextPath}/adminHome.jsp" class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 transition-all">Back to Home</a>
+                <a href="${pageContext.request.contextPath}/adminHome.jsp" class="btn-bg text-white px-4 py-2 rounded-md shadow-md hover:bg-[#018a73] hover:shadow-lg transform hover:-translate-y-1 transition-all">Back to Home</a>
             </div>
         </div>
     </div>
 
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS("particles-js", {
+            "particles": {
+                "number": {
+                    "value": 80,
+                    "density": {
+                        "enable": true,
+                        "value_area": 800
+                    }
+                },
+                "color": {
+                    "value": "#02b898" // Couleur de la sidebar
+                },
+                "shape": {
+                    "type": "circle",
+                    "stroke": {
+                        "width": 0,
+                        "color": "#000000"
+                    },
+                    "polygon": {
+                        "nb_sides": 5
+                    },
+                    "image": {
+                        "src": "img/github.svg",
+                        "width": 100,
+                        "height": 100
+                    }
+                },
+                "opacity": {
+                    "value": 0.5,
+                    "random": false,
+                    "anim": {
+                        "enable": false,
+                        "speed": 1,
+                        "opacity_min": 0.1,
+                        "sync": false
+                    }
+                },
+                "size": {
+                    "value": 8, // Augmenter encore la taille des particules
+                    "random": true,
+                    "anim": {
+                        "enable": false,
+                        "speed": 40,
+                        "size_min": 0.1,
+                        "sync": false
+                    }
+                },
+                "line_linked": {
+                    "enable": true,
+                    "distance": 150,
+                    "color": "#02b898", // Couleur de la sidebar pour les lignes
+                    "opacity": 0.4,
+                    "width": 1
+                },
+                "move": {
+                    "enable": true,
+                    "speed": 2, // Ralentir le mouvement des particules
+                    "direction": "none",
+                    "random": false,
+                    "straight": false,
+                    "out_mode": "out",
+                    "bounce": false,
+                    "attract": {
+                        "enable": false,
+                        "rotateX": 600,
+                        "rotateY": 1200
+                    }
+                }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": {
+                    "onhover": {
+                        "enable": true,
+                        "mode": "grab"
+                    },
+                    "onclick": {
+                        "enable": true,
+                        "mode": "push"
+                    },
+                    "resize": true
+                },
+                "modes": {
+                    "grab": {
+                        "distance": 140,
+                        "line_linked": {
+                            "opacity": 1
+                        }
+                    },
+                    "bubble": {
+                        "distance": 400,
+                        "size": 40,
+                        "duration": 2,
+                        "opacity": 8,
+                        "speed": 3
+                    },
+                    "repulse": {
+                        "distance": 200,
+                        "duration": 0.4
+                    },
+                    "push": {
+                        "particles_nb": 4
+                    },
+                    "remove": {
+                        "particles_nb": 2
+                    }
+                }
+            },
+            "retina_detect": true
+        });
+    </script>
 </body>
 </html>

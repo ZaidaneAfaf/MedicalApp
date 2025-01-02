@@ -94,5 +94,26 @@ public class User {
         this.dateOfBirth = dateOfBirth;
     }
 
+    private String sexe;
+    private byte[] image;
+
+    // Getters and setters for new attributes
+
+    public String getSexe() {
+        return sexe;
+    }
+
+    public void setSexe(String sexe) {
+        this.sexe = sexe;
+    }
+
+    public byte[] getImage() {
+        return image;
+    }
+
+    public void setImage(byte[] image) {
+        this.image = image;
+    }
+
 
 	}
