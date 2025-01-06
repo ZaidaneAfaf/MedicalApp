@@ -1,6 +1,7 @@
 package dao;
 
 import metier.entities.User;
+import java.sql.Types;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -20,7 +21,7 @@ public class UserDaoImpl implements UserDao{
 
     // Method to add a new patient
     public boolean addPatient(User user) {
-        String sql = "INSERT INTO patient (cin, nom, prenom, date_naissance, mail, telephone, mot_de_passe) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO patient (cin, nom, prenom, date_naissance, mail, telephone, mot_de_passe, sexe, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, user.getCin());
             ps.setString(2, user.getFirstName());
@@ -28,7 +29,9 @@ public class UserDaoImpl implements UserDao{
             ps.setString(4, user.getDateOfBirth());
             ps.setString(5, user.getEmail());
             ps.setString(6, user.getPhoneNumber());
-            ps.setString(7, user.getPassword());  // Consider hashing the password before saving
+            ps.setString(7, user.getPassword());
+            ps.setString(8, user.getSexe());
+            ps.setBytes(9, user.getImage()); // Set the image as a byte array
             int rowsAffected = ps.executeUpdate();
             return rowsAffected > 0;
         } catch (SQLException e) {
@@ -92,6 +95,8 @@ public class UserDaoImpl implements UserDao{
                 patient.setPhoneNumber(rs.getString("telephone"));
                 patient.setPassword(rs.getString("mot_de_passe")); // Fetch password
                 patient.setDateOfBirth(rs.getDate("date_naissance").toString());
+                patient.setSexe(rs.getString("sexe"));
+                patient.setImage(rs.getBytes("image")); // Fetch image
                 return patient;
             }
         } catch (SQLException e) {
@@ -99,6 +104,8 @@ public class UserDaoImpl implements UserDao{
         }
         return null;
     }
+
+
 
     public boolean updateDoctor(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, int idService) {
         String sql = "UPDATE medecin SET cin=?, nom=?, prenom=?, email=?, telephone=?, mot_de_passe=?, id_service=? WHERE id=?";
@@ -119,17 +126,23 @@ public class UserDaoImpl implements UserDao{
         }
     }
 
-    public boolean updatePatient(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, String dateOfBirth) {
-        String sql = "UPDATE patient SET cin=?, nom=?, prenom=?, mail=?, telephone=?, mot_de_passe=?, date_naissance=? WHERE id=?";
+    public boolean updatePatient(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, String dateOfBirth, String sexe, byte[] image) {
+        String sql = "UPDATE patient SET cin=?, nom=?, prenom=?, mail=?, telephone=?, mot_de_passe=?, date_naissance=?, sexe=?, image=? WHERE id=?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, cin);
             ps.setString(2, firstName);
             ps.setString(3, lastName);
             ps.setString(4, email);
             ps.setString(5, phoneNumber);
-            ps.setString(6, password); // Updating password
+            ps.setString(6, password);
             ps.setString(7, dateOfBirth);
-            ps.setInt(8, id);
+            ps.setString(8, sexe);
+            if (image != null && image.length > 0) {
+                ps.setBytes(9, image);
+            } else {
+                ps.setNull(9, Types.BLOB);
+            }
+            ps.setInt(10, id);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -137,7 +150,6 @@ public class UserDaoImpl implements UserDao{
             return false;
         }
     }
-
 
 
     public boolean doesPatientExist(int patientId) {

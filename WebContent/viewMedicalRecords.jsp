@@ -1,6 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
-<%@ include file="common.jsp" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -25,13 +24,13 @@
             background-position: center 80%;
         }
         body {
-            background: #f8f9fa; /* Change to a light background color */
+            background: #f8f9fa;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
         .footer-section {
-            background: #f8f9fa; /* Change to a light background color */
+            background: #f8f9fa;
             color: #333;
             padding: 20px 0;
             text-align: center;
@@ -40,31 +39,35 @@
             position: absolute;
             width: 100%;
             height: 100%;
-            z-index: 1; /* Ensure particles are behind the form but above the background */
+            z-index: 1;
         }
         .form-container {
             position: relative;
-            z-index: 2; /* Ensure the form is above the particles */
+            z-index: 2;
         }
         .beige-bg {
-            background-color: #977D65; /* Couleur beige foncé */
-            color: white; /* Couleur du texte pour contraste */
+            background-color: #977D65;
+            color: white;
         }
         .beige-bg-no-hover {
-            background-color: #977D65; /* Couleur beige foncé */
-            color: white; /* Couleur du texte pour contraste */
+            background-color: #977D65;
+            color: white;
         }
         .beige-bg:hover {
-            background-color: #786450; /* Couleur beige encore plus foncée au survol */
-            color: white; /* Couleur du texte pour contraste */
+            background-color: #786450;
+            color: white;
         }
         .dark-beige-border {
-            border-color: #BC8F8F; /* Couleur marron beige plus foncée pour la bordure */
+            border-color: #BC8F8F;
+        }
+        /* Nouvelle classe pour la première ligne du tableau */
+        .table-header {
+            background-color: #977D65;
+            color: white;
         }
     </style>
 </head>
 <body>
-
     <!-- Particles Background -->
     <div id="particles-js"></div>
 
@@ -82,39 +85,24 @@
             <div class="container mx-auto px-4 py-4 flex justify-between items-center">
                 <!-- Liens de gauche -->
                 <div class="flex space-x-6">
-                    <a href="${pageContext.request.contextPath}/viewMedicalRecords.do"
-                       class="text-black hover:underline transition-transform transform hover:scale-105">
-                        Consult Medical Record
-                    </a>
-                    <a href="viewPatientConsultations.do"
-                       class="text-black hover:underline transition-transform transform hover:scale-105 relative">
+                    <a href="${pageContext.request.contextPath}/viewMedicalRecords.do" class="text-black hover:underline transition-transform transform hover:scale-105">Consult Medical Record</a>
+                    <a href="viewPatientConsultations.do" class="text-black hover:underline transition-transform transform hover:scale-105 relative">
                         View My Consultations
                         <c:if test="${sessionScope.newConsultationCount > 0}">
-                            <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">
-                                ${sessionScope.newConsultationCount}
-                            </span>
+                            <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">${sessionScope.newConsultationCount}</span>
                         </c:if>
                     </a>
-                    <a href="requestConsultation.jsp"
-                       class="text-black hover:underline transition-transform transform hover:scale-105">
-                        Request Consultation
-                    </a>
-                    <a href="payInvoice.do"
-                       class="text-black hover:underline transition-transform transform hover:scale-105 relative">
+                    <a href="requestConsultation.jsp" class="text-black hover:underline transition-transform transform hover:scale-105">Request Consultation</a>
+                    <a href="payInvoice.do" class="text-black hover:underline transition-transform transform hover:scale-105 relative">
                         Pay Invoice
                         <c:if test="${sessionScope.unpaidConsultationCount > 0}">
-                            <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">
-                                ${sessionScope.unpaidConsultationCount}
-                            </span>
+                            <span class="absolute top-0 right-0 bg-red-500 text-white font-bold py-1 px-2 rounded-full">${sessionScope.unpaidConsultationCount}</span>
                         </c:if>
                     </a>
                 </div>
                 <!-- Lien de droite -->
                 <div>
-                    <a href="logout.jsp"
-                       class="text-black hover:underline transition-transform transform hover:scale-105">
-                        Logout
-                    </a>
+                    <a href="logout.jsp" class="text-black hover:underline transition-transform transform hover:scale-105">Logout</a>
                 </div>
             </div>
         </div>
@@ -123,12 +111,25 @@
     <!-- Contenu principal -->
     <div class="flex-grow flex items-center justify-center p-8 form-container">
         <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-4xl">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 text-center">My Medical Records</h2>
+            <!-- Section pour l'image et le sexe du patient -->
+            <div class="flex items-center mb-6">
+                <!-- Image du patient -->
+                <c:if test="${not empty patientImageBase64}">
+                    <img src="data:image/jpeg;base64,${patientImageBase64}" alt="Patient Image" class="w-24 h-24 rounded-full mr-6">
+                </c:if>
+                <!-- Titre et sexe -->
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">My Medical Records</h2>
+                    <c:if test="${not empty medicalRecords && not empty medicalRecords[0].sexe}">
+                        <p class="text-gray-600">Sex: ${medicalRecords[0].sexe}</p>
+                    </c:if>
+                </div>
+            </div>
 
             <!-- Table des enregistrements -->
             <c:if test="${not empty medicalRecords}">
                 <table class="min-w-full bg-white border border-gray-300 rounded-lg shadow-md overflow-hidden">
-                    <thead class="bg-gray-600 text-white">
+                    <thead class="table-header">
                         <tr>
                             <th class="py-3 px-4 text-left">Treatments</th>
                             <th class="py-3 px-4 text-left">Remarks</th>
@@ -183,110 +184,27 @@
     <script>
         particlesJS("particles-js", {
             "particles": {
-                "number": {
-                    "value": 80,
-                    "density": {
-                        "enable": true,
-                        "value_area": 800
-                    }
-                },
-                "color": {
-                    "value": "#93C572" // Couleur vert pistache
-                },
-                "shape": {
-                    "type": "circle",
-                    "stroke": {
-                        "width": 0,
-                        "color": "#000000"
-                    },
-                    "polygon": {
-                        "nb_sides": 5
-                    },
-                    "image": {
-                        "src": "img/github.svg",
-                        "width": 100,
-                        "height": 100
-                    }
-                },
-                "opacity": {
-                    "value": 0.5,
-                    "random": false,
-                    "anim": {
-                        "enable": false,
-                        "speed": 1,
-                        "opacity_min": 0.1,
-                        "sync": false
-                    }
-                },
-                "size": {
-                    "value": 8, // Augmenter encore la taille des particules
-                    "random": true,
-                    "anim": {
-                        "enable": false,
-                        "speed": 40,
-                        "size_min": 0.1,
-                        "sync": false
-                    }
-                },
-                "line_linked": {
-                    "enable": true,
-                    "distance": 150,
-                    "color": "#93C572", // Couleur vert pistache pour les lignes
-                    "opacity": 0.4,
-                    "width": 1
-                },
-                "move": {
-                    "enable": true,
-                    "speed": 2, // Ralentir le mouvement des particules
-                    "direction": "none",
-                    "random": false,
-                    "straight": false,
-                    "out_mode": "out",
-                    "bounce": false,
-                    "attract": {
-                        "enable": false,
-                        "rotateX": 600,
-                        "rotateY": 1200
-                    }
-                }
+                "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#93C572" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": false },
+                "size": { "value": 8, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#93C572", "opacity": 0.4, "width": 1 },
+                "move": { "enable": true, "speed": 2, "direction": "none", "random": false, "straight": false, "out_mode": "out" }
             },
             "interactivity": {
                 "detect_on": "canvas",
                 "events": {
-                    "onhover": {
-                        "enable": true,
-                        "mode": "grab"
-                    },
-                    "onclick": {
-                        "enable": true,
-                        "mode": "push"
-                    },
+                    "onhover": { "enable": true, "mode": "grab" },
+                    "onclick": { "enable": true, "mode": "push" },
                     "resize": true
                 },
                 "modes": {
-                    "grab": {
-                        "distance": 140,
-                        "line_linked": {
-                            "opacity": 1
-                        }
-                    },
-                    "bubble": {
-                        "distance": 400,
-                        "size": 40,
-                        "duration": 2,
-                        "opacity": 8,
-                        "speed": 3
-                    },
-                    "repulse": {
-                        "distance": 200,
-                        "duration": 0.4
-                    },
-                    "push": {
-                        "particles_nb": 4
-                    },
-                    "remove": {
-                        "particles_nb": 2
-                    }
+                    "grab": { "distance": 140, "line_linked": { "opacity": 1 } },
+                    "bubble": { "distance": 400, "size": 40, "duration": 2, "opacity": 8, "speed": 3 },
+                    "repulse": { "distance": 200, "duration": 0.4 },
+                    "push": { "particles_nb": 4 },
+                    "remove": { "particles_nb": 2 }
                 }
             },
             "retina_detect": true

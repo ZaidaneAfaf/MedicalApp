@@ -8,6 +8,8 @@ public class MedicalRecord {
     private int doctorId;
     private int serviceId;
     private String serviceName;
+    private byte[] image; // Ajout du champ image
+    private String sexe;  // Ajout du champ sexe
     public String getServiceName() {
 		return serviceName;
 	}
@@ -123,4 +125,19 @@ public class MedicalRecord {
 		// TODO Auto-generated method stub
 		
 	}
+    public byte[] getImage() {
+        return image;
+    }
+
+    public void setImage(byte[] image) {
+        this.image = image;
+    }
+
+    public String getSexe() {
+        return sexe;
+    }
+
+    public void setSexe(String sexe) {
+        this.sexe = sexe;
+    }
 }

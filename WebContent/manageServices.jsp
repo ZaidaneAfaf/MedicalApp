@@ -56,6 +56,11 @@
         body {
             background-color: #f0f0f0; /* Couleur de fond légèrement grise */
         }
+
+        .title-bg {
+            background: #ffffff; /* Couleur de fond pour le titre */
+            color: #02b898; /* Couleur du texte pour le titre */
+        }
     </style>
 </head>
 <body class="min-h-screen flex">
@@ -109,7 +114,7 @@
     <!-- Main Content -->
     <div class="flex-grow flex items-center justify-center p-6 form-container">
         <div class="container mx-auto p-6 bg-white rounded-lg shadow-md max-w-4xl w-full animate-fade-in">
-            <h2 class="text-3xl font-bold text-gray-800 text-center mb-6">Manage Medical Services</h2>
+            <h2 class="text-3xl font-bold text-center mb-6 title-bg py-2 rounded-lg">Manage Medical Services</h2>
 
             <!-- Actions Buttons -->
             <div class="flex justify-end gap-4 mb-4">

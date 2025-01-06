@@ -99,7 +99,7 @@
                 Edit ${accountType == 'doctor' ? 'Doctor' : 'Patient'} Account
             </h2>
 
-            <form action="submitEditAccount.do" method="post" class="grid grid-cols-2 gap-4">
+            <form action="submitEditAccount.do" method="post" enctype="multipart/form-data" class="grid grid-cols-2 gap-4">
                 <!-- Hidden Fields -->
                 <input type="hidden" name="id" value="${account.id}">
                 <input type="hidden" name="type" value="${accountType}">
@@ -162,7 +162,7 @@
                     </div>
                 </c:if>
 
-                <!-- Patient-Specific Field -->
+                <!-- Patient-Specific Fields -->
                 <c:if test="${accountType == 'patient'}">
                     <div>
                         <label for="dateOfBirth" class="block text-gray-700 font-medium">Date of Birth:</label>
@@ -170,6 +170,26 @@
                                value="${account.dateOfBirth}" required
                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 p-2">
                     </div>
+                    <div>
+                        <label for="sexe" class="block text-gray-700 font-medium">Sexe:</label>
+                        <select id="sexe" name="sexe"
+                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 p-2">
+                            <option value="M" ${account.sexe == 'M' ? 'selected' : ''}>Masculin</option>
+                            <option value="F" ${account.sexe == 'F' ? 'selected' : ''}>Féminin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="image" class="block text-gray-700 font-medium">Photo de profil:</label>
+                        <input type="file" id="image" name="image"
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 p-2">
+                    </div>
+                    <c:if test="${not empty imageBase64}">
+                        <div>
+                            <label for="currentImage" class="block text-gray-700 font-medium">Current Image:</label>
+                            <img id="currentImage" src="data:image/jpeg;base64,${imageBase64}" alt="Current Image"
+                                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        </div>
+                    </c:if>
                 </c:if>
 
                 <!-- Buttons -->

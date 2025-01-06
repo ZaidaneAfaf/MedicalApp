@@ -61,7 +61,7 @@
                     <img src="client/images/appointment-image.jpg" class="img-responsive" alt="">
                 </div>
                 <div class="col-md-6 col-sm-6">
-                    <form id="appointment-form" role="form" method="post" action="${pageContext.request.contextPath}/register">
+                    <form id="appointment-form" role="form" method="post" action="${pageContext.request.contextPath}/register" enctype="multipart/form-data">
                         <div class="section-title wow fadeInUp" data-wow-delay="0.4s">
                             <h2>Register</h2>
                         </div>
@@ -89,6 +89,17 @@
                             <div class="col-md-6 col-sm-6">
                                 <label for="date_of_birth">Date of Birth</label>
                                 <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <label for="sexe">Sexe</label>
+                                <select class="form-control" id="sexe" name="sexe" required>
+                                    <option value="M">Masculin</option>
+                                    <option value="F">Féminin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <label for="image">Photo de profil</label>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
                             </div>
                             <div class="col-md-6 col-sm-6">
                                 <label for="password">Password</label>

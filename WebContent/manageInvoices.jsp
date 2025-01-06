@@ -43,6 +43,11 @@
         body {
             background-color: #f0f0f0; /* Couleur de fond légèrement grise */
         }
+
+        .title-bg {
+            background: #ffffff; /* Couleur de fond pour le titre */
+            color: #02b898; /* Couleur du texte pour le titre */
+        }
     </style>
 </head>
 <body class="min-h-screen flex">
@@ -96,7 +101,7 @@
     <!-- Main Content -->
     <div class="flex-grow flex items-center justify-center p-6 form-container">
         <div class="container mx-auto bg-white p-6 rounded-lg shadow-md mt-4 w-full max-w-4xl animate-fade-in">
-            <h2 class="text-2xl font-bold mb-4 text-center btn-bg text-white">Manage Invoices</h2>
+            <h2 class="text-2xl font-bold mb-4 text-center title-bg py-2 rounded-lg">Manage Invoices</h2>
 
             <form action="updateConsultationPrices.do" method="post">
                 <div class="bg-white p-5 rounded-lg shadow-md">

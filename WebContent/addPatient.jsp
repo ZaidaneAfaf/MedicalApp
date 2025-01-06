@@ -97,7 +97,7 @@
         <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-sm animate-fade-in">
             <h2 class="text-xl font-semibold text-gray-800 text-center mb-4">Add Patient</h2>
 
-            <form action="addAccount.do" method="post" class="space-y-3">
+            <form action="addAccount.do" method="post" enctype="multipart/form-data" class="space-y-3">
                 <!-- Hidden Fields -->
                 <input type="hidden" name="type" value="patient">
 
@@ -147,6 +147,25 @@
                     <input type="text" id="phoneNumber" name="phoneNumber"
                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 p-1.5 text-sm"
                            required>
+                </div>
+
+                <!-- Sexe -->
+                <div>
+                    <label for="sexe" class="block text-sm text-gray-700 font-medium">Sexe:</label>
+                    <select id="sexe" name="sexe"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 p-1.5 text-sm"
+                            required>
+                        <option value="M">Masculin</option>
+                        <option value="F">Féminin</option>
+                    </select>
+                </div>
+
+                <!-- Image -->
+                <div>
+                    <label for="image" class="block text-sm text-gray-700 font-medium">Photo de profil:</label>
+                    <input type="file" id="image" name="image"
+                           class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 p-1.5 text-sm"
+                           accept="image/*">
                 </div>
 
                 <!-- Password -->

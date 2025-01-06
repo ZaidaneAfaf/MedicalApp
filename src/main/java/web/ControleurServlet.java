@@ -1,8 +1,10 @@
 package web;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 import com.google.gson.Gson;
@@ -18,18 +20,30 @@ import metier.entities.MedicalRecord;
 import metier.entities.ServiceMedical;
 import metier.entities.User;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
+
+@WebServlet("/ControleurServlet")
+@MultipartConfig(
+    fileSizeThreshold = 1024 * 1024 * 1, // 1 MB
+    maxFileSize = 1024 * 1024 * 10,      // 10 MB
+    maxRequestSize = 1024 * 1024 * 100   // 100 MB
+)
 
 public class ControleurServlet extends HttpServlet {
+	
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String path = request.getServletPath();
-
-        if (path.equals("/login.do")) {
+        if (path.equals("/image.do")) {
+            serveImage(request, response);
+        } else if (path.equals("/login.do")) {
             request.getRequestDispatcher("login.jsp").forward(request, response);
         } else if (path.equals("/register.do")) {
             request.getRequestDispatcher("register.jsp").forward(request, response);
@@ -213,15 +227,20 @@ public class ControleurServlet extends HttpServlet {
             String lastName = request.getParameter("last_name");
             String phoneNumber = request.getParameter("phone_number");
             String dateOfBirth = request.getParameter("date_of_birth");
+            String sexe = request.getParameter("sexe");
+            Part filePart = request.getPart("image");
 
             if (cin == null || password == null || confirmPassword == null || email == null ||
-                firstName == null || lastName == null || phoneNumber == null || dateOfBirth == null) {
+                firstName == null || lastName == null || phoneNumber == null || dateOfBirth == null || sexe == null || filePart == null) {
                 request.setAttribute("errorMessage", "All fields are required.");
                 request.getRequestDispatcher("register.jsp").forward(request, response);
             } else if (!password.equals(confirmPassword)) {
                 request.setAttribute("errorMessage", "Passwords do not match.");
                 request.getRequestDispatcher("register.jsp").forward(request, response);
             } else {
+                InputStream inputStream = filePart.getInputStream();
+                byte[] imageBytes = inputStream.readAllBytes();
+
                 User user = new User();
                 user.setCin(cin);
                 user.setPassword(password);
@@ -230,6 +249,8 @@ public class ControleurServlet extends HttpServlet {
                 user.setLastName(lastName);
                 user.setPhoneNumber(phoneNumber);
                 user.setDateOfBirth(dateOfBirth);
+                user.setSexe(sexe);
+                user.setImage(imageBytes);
 
                 UserDaoImpl userDao = new UserDaoImpl();
                 boolean isUserAdded = userDao.addPatient(user);
@@ -248,6 +269,7 @@ public class ControleurServlet extends HttpServlet {
             handleUpdateService(request, response);
         }
     }
+
 
     private void handleManageAccounts(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         UserDaoImpl userDao = new UserDaoImpl();
@@ -294,22 +316,27 @@ public class ControleurServlet extends HttpServlet {
         session.setAttribute("unpaidConsultationCount", unpaidConsultationCount);
     }
 
-    private void handleViewMedicalRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Get the logged-in user (patient)
+    protected void handleViewMedicalRecords(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         User loggedPatient = (User) request.getSession().getAttribute("loggedUser");
 
         if (loggedPatient == null) {
-            response.sendRedirect("login.jsp"); // Redirect to login if patient is not logged in
+            response.sendRedirect("login.jsp");
             return;
         }
 
-        // Fetch medical records assigned to the patient
         int patientId = loggedPatient.getId();
         MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
         List<MedicalRecord> medicalRecords = medicalRecordDao.getMedicalRecordsByPatientId(patientId);
 
-        // Pass the records to the JSP page
+        UserDaoImpl userDao = new UserDaoImpl();
+        User patient = userDao.getPatientById(patientId);
+        String patientImageBase64 = medicalRecordDao.getImageByPatientId(patientId); // Stocker l'image en Base64
+        String patientSexe = patient.getSexe();
+
         request.setAttribute("medicalRecords", medicalRecords);
+        request.setAttribute("patientImageBase64", patientImageBase64); // Passer l'image en Base64
+        request.setAttribute("patientSexe", patientSexe);
+
         request.getRequestDispatcher("viewMedicalRecords.jsp").forward(request, response);
     }
 
@@ -336,15 +363,30 @@ public class ControleurServlet extends HttpServlet {
         request.getRequestDispatcher("viewAssignedRecords.jsp").forward(request, response);
     }
 
-    // Method to load a specific medical record for updating
-    private void handleUpdateMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void handleUpdateMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int recordId = Integer.parseInt(request.getParameter("id"));
         MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
         MedicalRecord medicalRecord = medicalRecordDao.getMedicalRecordById(recordId);
 
+        // Récupérer l'image du patient en Base64
+        int patientId = medicalRecord.getPatientId();
+        String patientImageBase64 = medicalRecordDao.getImageByPatientId(patientId);
+
+        // Récupérer le sexe du patient
+        String patientSexe = medicalRecord.getSexe(); // Assurez-vous que cette ligne est présente
+
+        // Définir les attributs pour la JSP
         request.setAttribute("medicalRecord", medicalRecord);
+        request.setAttribute("patientImageBase64", patientImageBase64);
+        request.setAttribute("patientSexe", patientSexe);
+
         request.getRequestDispatcher("updateMedicalRecord.jsp").forward(request, response);
     }
+
+
+
+
+
 
     // Method to handle the update form submission
     private void handleSubmitUpdatedMedicalRecord(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -498,12 +540,17 @@ public class ControleurServlet extends HttpServlet {
             account = userDao.getDoctorById(id);
         } else {
             account = userDao.getPatientById(id);
+            if (account.getImage() != null) {
+                String imageBase64 = Base64.getEncoder().encodeToString(account.getImage());
+                request.setAttribute("imageBase64", imageBase64);
+            }
         }
 
         request.setAttribute("account", account);
         request.setAttribute("accountType", type);
         request.getRequestDispatcher("editAccount.jsp").forward(request, response);
     }
+
 
     private void handleViewAccount(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int id = Integer.parseInt(request.getParameter("id"));
@@ -532,7 +579,7 @@ public class ControleurServlet extends HttpServlet {
         String lastName = request.getParameter("lastName");
         String email = request.getParameter("email");
         String phoneNumber = request.getParameter("phoneNumber");
-        String password = request.getParameter("password"); // New password field
+        String password = request.getParameter("password");
 
         UserDaoImpl userDao = new UserDaoImpl();
 
@@ -541,11 +588,21 @@ public class ControleurServlet extends HttpServlet {
             userDao.updateDoctor(id, cin, firstName, lastName, email, phoneNumber, password, idService);
         } else {
             String dateOfBirth = request.getParameter("dateOfBirth");
-            userDao.updatePatient(id, cin, firstName, lastName, email, phoneNumber, password, dateOfBirth);
+            String sexe = request.getParameter("sexe");
+            byte[] imageBytes = null;
+
+            Part filePart = request.getPart("image");
+            if (filePart != null && filePart.getSize() > 0) {
+                InputStream inputStream = filePart.getInputStream();
+                imageBytes = inputStream.readAllBytes();
+            }
+
+            userDao.updatePatient(id, cin, firstName, lastName, email, phoneNumber, password, dateOfBirth, sexe, imageBytes);
         }
 
         response.sendRedirect("manageAccounts.do?type=" + type);
     }
+
 
     private void handleLogin(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException, SQLException {
         String cin = request.getParameter("cin");
@@ -654,9 +711,25 @@ public class ControleurServlet extends HttpServlet {
 
         try {
             if ("patient".equals(type)) {
-                // Patient-specific field
+                // Patient-specific fields
                 String dateOfBirth = request.getParameter("dateOfBirth");
-                isAdded = userDao.addPatients(cin, firstName, lastName, email, phoneNumber, dateOfBirth, password);
+                String sexe = request.getParameter("sexe");
+                Part filePart = request.getPart("image");
+                InputStream inputStream = filePart.getInputStream();
+                byte[] imageBytes = inputStream.readAllBytes();
+
+                User user = new User();
+                user.setCin(cin);
+                user.setFirstName(firstName);
+                user.setLastName(lastName);
+                user.setEmail(email);
+                user.setPhoneNumber(phoneNumber);
+                user.setPassword(password);
+                user.setDateOfBirth(dateOfBirth);
+                user.setSexe(sexe);
+                user.setImage(imageBytes);
+
+                isAdded = userDao.addPatient(user);
             } else if ("doctor".equals(type)) {
                 // Doctor-specific field
                 int idService = Integer.parseInt(request.getParameter("idService"));
@@ -675,6 +748,7 @@ public class ControleurServlet extends HttpServlet {
             request.getRequestDispatcher("addAccountForm.jsp").forward(request, response);
         }
     }
+
 
     private void handleUpdateConsultationStatus(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int consultationId = Integer.parseInt(request.getParameter("id"));
@@ -890,4 +964,19 @@ public class ControleurServlet extends HttpServlet {
         HttpSession session = request.getSession();
         session.setAttribute("newMedicalRecordsCount", newMedicalRecordsCount);
     }
+    
+    protected void serveImage(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        int patientId = Integer.parseInt(request.getParameter("patientId"));
+        MedicalRecordDaoImpl medicalRecordDao = new MedicalRecordDaoImpl();
+        String base64Image = medicalRecordDao.getImageByPatientId(patientId); // Récupérer l'image en Base64
+
+        if (base64Image != null) {
+            response.setContentType("application/json"); // Définir le type de contenu JSON
+            response.setCharacterEncoding("UTF-8"); // Définir l'encodage
+            response.getWriter().write("{\"image\":\"" + base64Image + "\"}"); // Retourner l'image en Base64 dans un objet JSON
+        } else {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND); // 404 si l'image n'est pas trouvée
+        }
+    }
+
 }

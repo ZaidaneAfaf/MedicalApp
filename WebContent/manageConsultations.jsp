@@ -37,6 +37,13 @@
             background-color: #02b898; /* Couleur de la sidebar */
         }
 
+        .title-bg {
+            background-color: white; /* Arrière-plan blanc */
+            color: #02b898; /* Texte vert */
+            padding: 10px; /* Ajouter un peu de padding pour le titre */
+            border-radius: 5px; /* Ajouter des coins arrondis pour le titre */
+        }
+
         #particles-js {
             position: absolute;
             width: calc(100% - 16rem); /* Adjust width to avoid sidebar */
@@ -104,7 +111,7 @@
     <!-- Main Content -->
     <div class="flex-grow flex items-center justify-center p-6 form-container">
         <div class="container mx-auto p-4 bg-white rounded-lg shadow-md w-full max-w-4xl animate-fade-in">
-            <h2 class="text-3xl font-bold text-gray-800 text-center mb-4">Manage Consultations</h2>
+            <h2 class="text-3xl font-bold text-gray-800 text-center mb-4 title-bg">Manage Consultations</h2>
 
             <!-- Filter Dropdown -->
             <div class="flex justify-end items-center mb-2">

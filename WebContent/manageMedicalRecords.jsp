@@ -28,6 +28,13 @@
             background-color: #02b898; /* Couleur de la sidebar */
         }
 
+        .title-bg {
+            background-color: white; /* Arrière-plan blanc */
+            color: #02b898; /* Texte vert */
+            padding: 10px; /* Ajouter un peu de padding pour le titre */
+            border-radius: 5px; /* Ajouter des coins arrondis pour le titre */
+        }
+
         #particles-js {
             position: absolute;
             width: calc(100% - 16rem); /* Adjust width to avoid sidebar */
@@ -98,7 +105,7 @@
     <!-- Main Content -->
     <div class="flex-grow flex items-center justify-center p-6 form-container">
         <div class="container mx-auto p-6 bg-white rounded-lg shadow-md max-w-4xl w-full animate-fade-in">
-            <h2 class="text-3xl font-bold text-gray-800 text-center mb-6">Manage Medical Records</h2>
+            <h2 class="text-3xl font-bold text-gray-800 text-center mb-6 title-bg">Manage Medical Records</h2>
 
             <!-- Services Table -->
             <div class="overflow-x-auto">

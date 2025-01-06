@@ -71,7 +71,32 @@
     <!-- Main Content -->
     <div class="flex-grow flex items-center justify-center p-6 form-container">
         <div class="bg-white shadow-md rounded-lg p-8 w-full max-w-md text-center animate-fade-in">
-            <h2 class="text-3xl font-bold mb-4 text-center bg-white text-custom-blue py-2 rounded-md">Update Medical Record for Patient: ${medicalRecord.patientName}</h2>
+            <!-- Debugging Information -->
+            <c:if test="${empty patientImageBase64}">
+                <p class="text-red-500">patientImageBase64 is empty or not defined.</p>
+            </c:if>
+            <c:if test="${empty medicalRecord}">
+                <p class="text-red-500">medicalRecord is empty or not defined.</p>
+            </c:if>
+            <c:if test="${empty patientSexe}">
+                <p class="text-red-500">patientSexe is empty or not defined.</p>
+            </c:if>
+
+            <!-- Section pour l'image et le sexe du patient -->
+            <div class="flex items-center mb-6">
+                <!-- Image du patient -->
+                <c:if test="${not empty patientImageBase64}">
+                    <img src="data:image/jpeg;base64,${patientImageBase64}" alt="Patient Image" class="w-24 h-24 rounded-full mr-6">
+                </c:if>
+                <!-- Titre et sexe -->
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Update Medical Record for Patient: ${medicalRecord.patientName}</h2>
+                    <c:if test="${not empty patientSexe}">
+                        <p class="text-gray-600">Sex: ${patientSexe}</p>
+                    </c:if>
+                </div>
+            </div>
+
             <form action="submitUpdatedMedicalRecord.do" method="post">
                 <input type="hidden" name="recordId" value="${medicalRecord.id}">
 

@@ -8,7 +8,8 @@ public interface UserDao {
     boolean addPatient(User patient);
     boolean addDoctor(String cin, String firstName, String lastName, String email, String phoneNumber, int idService, String password);
     boolean updateDoctor(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, int idService);
-    public boolean updatePatient(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, String dateOfBirth);
+    boolean updatePatient(int id, String cin, String firstName, String lastName, String email, String phoneNumber, String password, String dateOfBirth, String sexe, byte[] image);
+    
     User verifyUser(String cin, String password) throws SQLException;
     User getPatientById(int id);
     User getDoctorById(int id);

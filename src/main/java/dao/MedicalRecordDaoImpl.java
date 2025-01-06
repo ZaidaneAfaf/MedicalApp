@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 import metier.entities.MedicalRecord;
@@ -58,9 +59,10 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
 
     public List<MedicalRecord> getMedicalRecordsByPatientId(int patientId) {
         List<MedicalRecord> records = new ArrayList<>();
-        String sql = "SELECT m.traitements, m.remarques, m.antecedents_medicaux, s.nom_service AS serviceName " +
+        String sql = "SELECT m.traitements, m.remarques, m.antecedents_medicaux, s.nom_service AS serviceName, p.image, p.sexe " +
                      "FROM dossier_medical m " +
                      "JOIN service_medical s ON m.id_service = s.id " +
+                     "JOIN patient p ON m.id_patient = p.id " +
                      "WHERE m.id_patient = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -71,7 +73,10 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
                 record.setTraitements(rs.getString("traitements"));
                 record.setRemarques(rs.getString("remarques"));
                 record.setAntecedentsMedicaux(rs.getString("antecedents_medicaux"));
-                record.setServiceName(rs.getString("serviceName")); // Set service name
+                record.setServiceName(rs.getString("serviceName"));
+                byte[] imageBytes = rs.getBytes("image"); // Récupérer les bytes de l'image
+                record.setImage(imageBytes); // Stocker les bytes directement
+                record.setSexe(rs.getString("sexe"));
                 records.add(record);
             }
         } catch (SQLException e) {
@@ -83,7 +88,7 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
 
     public MedicalRecord getMedicalRecordById(int recordId) {
         MedicalRecord record = null;
-        String sql = "SELECT m.id, m.id_patient, p.nom AS patientName, m.traitements, m.remarques, m.antecedents_medicaux " +
+        String sql = "SELECT m.id, m.id_patient, p.nom AS patientName, m.traitements, m.remarques, m.antecedents_medicaux, p.sexe " +
                      "FROM dossier_medical m " +
                      "JOIN patient p ON m.id_patient = p.id " +
                      "WHERE m.id = ?";
@@ -99,6 +104,7 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
                 record.setTraitements(rs.getString("traitements"));
                 record.setRemarques(rs.getString("remarques"));
                 record.setAntecedentsMedicaux(rs.getString("antecedents_medicaux"));
+                record.setSexe(rs.getString("sexe")); // Assurez-vous que cette ligne est présente
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -205,6 +211,22 @@ public class MedicalRecordDaoImpl implements MedicalRecordDao {
             ps.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
+        }}
+    
+    public String getImageByPatientId(int patientId) {
+        String sql = "SELECT image FROM patient WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, patientId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                byte[] imageBytes = rs.getBytes("image");
+                if (imageBytes != null) {
+                    return Base64.getEncoder().encodeToString(imageBytes); // Convertir en Base64
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return null; // Retourner null si l'image n'est pas trouvée
     }
 }
