@@ -102,14 +102,23 @@ public class ConsultationRequestDaoImpl implements ConsultationRequestDao {
     }
 
     public ConsultationRequest getConsultationById(int consultationId) {
-        String sql = "SELECT id, price FROM demande_consultation WHERE id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, consultationId);
-            try (ResultSet rs = ps.executeQuery()) {
+        String query = "SELECT dc.id, dc.date_demande, dc.price, dc.status_payment, " +
+                       "sm.nom_service AS service_name, p.nom AS patient_name " +
+                       "FROM demande_consultation dc " +
+                       "JOIN service_medical sm ON dc.id_service = sm.id " +
+                       "JOIN patient p ON dc.id_patient = p.id " +
+                       "WHERE dc.id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setInt(1, consultationId);
+            try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     ConsultationRequest consultation = new ConsultationRequest();
                     consultation.setId(rs.getInt("id"));
+                    consultation.setDateDemande(rs.getTimestamp("date_demande").toLocalDateTime());
                     consultation.setPrice(rs.getDouble("price"));
+                    consultation.setStatusPayment(rs.getString("status_payment"));
+                    consultation.setServiceName(rs.getString("service_name"));
+                    consultation.setPatientName(rs.getString("patient_name"));
                     return consultation;
                 }
             }
@@ -118,6 +127,7 @@ public class ConsultationRequestDaoImpl implements ConsultationRequestDao {
         }
         return null;
     }
+
 
     public void updateConsultationStatus(int consultationId, String status) {
         String sql = "UPDATE demande_consultation SET statut = ? WHERE id = ?";

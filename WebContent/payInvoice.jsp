@@ -143,26 +143,29 @@
                     </thead>
                     <tbody>
                         <c:forEach var="consultation" items="${consultations}">
-                            <tr class="border-b border-gray-300 hover:bg-gray-100 transition-colors">
-                                <td class="py-4 px-6 text-lg">${consultation.serviceName}</td>
-                                <td class="py-4 px-6 text-lg">${consultation.dateRequest}</td>
-                                <td class="py-4 px-6 text-lg">${consultation.price} MAD</td>
-                                <td class="py-4 px-6 text-lg">${consultation.statusPayment}</td>
-                                <td class="py-4 px-6 text-lg">
-                                    <c:if test="${consultation.statusPayment == 'Unpaid'}">
-                                        <form method="get" action="${pageContext.request.contextPath}/cardDetails.do">
-                                            <input type="hidden" name="consultationId" value="${consultation.id}" />
-                                            <button type="submit" class="beige-bg text-white px-4 py-2 rounded-md shadow-lg transition-all transform hover:bg-gray-700 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-gray-500">
-                                                Pay
-                                            </button>
-                                        </form>
-                                    </c:if>
-                                    <c:if test="${consultation.statusPayment == 'Paid'}">
-                                        <span class="text-green-500">Paid</span>
-                                    </c:if>
-                                </td>
-                            </tr>
-                        </c:forEach>
+    <tr>
+        <td>${consultation.serviceName}</td>
+        <td>${consultation.dateRequest}</td>
+        <td>${consultation.price}</td>
+        <td>${consultation.statusPayment}</td>
+        <td>
+            <c:if test="${consultation.statusPayment == 'Paid'}">
+                <a href="invoices/invoice_${consultation.id}.pdf" target="_blank" class="text-blue-500 hover:underline">
+                    Download Invoice
+                </a>
+            </c:if>
+            <c:if test="${consultation.statusPayment == 'Unpaid'}">
+                <form method="get" action="${pageContext.request.contextPath}/cardDetails.do">
+                    <input type="hidden" name="consultationId" value="${consultation.id}" />
+                    <button type="submit" class="beige-bg text-white px-4 py-2 rounded-md shadow-lg">
+                        Pay
+                    </button>
+                </form>
+            </c:if>
+        </td>
+    </tr>
+</c:forEach>
+
                     </tbody>
                 </table>
             </c:if>

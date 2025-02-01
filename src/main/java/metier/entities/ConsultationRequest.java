@@ -6,7 +6,9 @@ import java.time.LocalDateTime;
 public class ConsultationRequest {
     private int id; // Unique identifier for each consultation request
     private String patientName;
+    
     private String serviceName;
+    private LocalDateTime dateDemande;
     private String statusPayment;
     public String getStatusPayment() {
 		return statusPayment;
@@ -123,6 +125,12 @@ public class ConsultationRequest {
     public void setMutuelle(boolean mutuelle) {
         this.mutuelle = mutuelle;
     }
+	public LocalDateTime getDateDemande() {
+		return dateDemande;
+	}
+	public void setDateDemande(LocalDateTime dateDemande) {
+		this.dateDemande = dateDemande;
+	}
 	
 	
 	

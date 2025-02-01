@@ -1,11 +1,20 @@
 package web;
 
+
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
 
 import com.google.gson.Gson;
 
@@ -27,6 +36,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
+
 
 @WebServlet("/ControleurServlet")
 @MultipartConfig(
@@ -186,9 +196,85 @@ public class ControleurServlet extends HttpServlet {
                 int patientId = consultation.getPatientId();
                 updateUnpaidConsultationCountForPatient(request, patientId);
 
-                // Update the unpaid invoices count
-                updateUnpaidInvoicesCount(request);
+                // Generate PDF Invoice
+                String pdfPath = getServletContext().getRealPath("/") + "invoices/invoice_" + consultationId + ".pdf";
+                File directory = new File(getServletContext().getRealPath("/") + "invoices");
+                if (!directory.exists()) {
+                    directory.mkdirs(); // Create the invoices directory if it doesn't exist
+                }
 
+                try (PDDocument document = new PDDocument()) {
+                    PDPage page = new PDPage();
+                    document.addPage(page);
+
+                    try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
+                        // Title Section
+                        contentStream.setFont(PDType1Font.HELVETICA_BOLD, 20);
+                        contentStream.beginText();
+                        contentStream.newLineAtOffset(50, 750); // Start position
+                        contentStream.showText("Invoice for Service Payment");
+                        contentStream.endText();
+
+                        // Line Under Title
+                        contentStream.setLineWidth(1);
+                        contentStream.moveTo(50, 745);
+                        contentStream.lineTo(550, 745);
+                        contentStream.stroke();
+
+                        // General Information
+                        contentStream.setFont(PDType1Font.HELVETICA, 12);
+                        contentStream.beginText();
+                        contentStream.newLineAtOffset(50, 720);
+                        contentStream.showText("Date: " + LocalDateTime.now());
+                        contentStream.newLineAtOffset(0, -20); // Move cursor down
+                        contentStream.showText("Consultation ID: " + consultationId);
+                        contentStream.newLineAtOffset(0, -20); // Move cursor down
+                        contentStream.showText("Patient: " + consultation.getPatientName());
+                        contentStream.newLineAtOffset(0, -20); // Move cursor down
+                        contentStream.showText("Service: " + consultation.getServiceName());
+                        contentStream.endText();
+
+                        // Table Headers
+                        contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+                        contentStream.beginText();
+                        contentStream.newLineAtOffset(50, 620); // Position for table headers
+                        contentStream.showText("Description");
+                        contentStream.newLineAtOffset(300, 0); // Move horizontally for the second column
+                        contentStream.showText("Amount (MAD)");
+                        contentStream.endText();
+
+                        // Line Under Table Headers
+                        contentStream.setLineWidth(0.5f);
+                        contentStream.moveTo(50, 615);
+                        contentStream.lineTo(550, 615);
+                        contentStream.stroke();
+
+                        // Table Content
+                        contentStream.setFont(PDType1Font.HELVETICA, 12);
+                        contentStream.beginText();
+                        contentStream.newLineAtOffset(50, 590); // Position for the first row
+                        contentStream.showText(consultation.getServiceName());
+                        contentStream.newLineAtOffset(300, 0); // Move horizontally for the second column
+                        contentStream.showText(String.valueOf(price));
+                        contentStream.endText();
+
+                        // Footer
+                        contentStream.setFont(PDType1Font.HELVETICA, 10);
+                        contentStream.beginText();
+                        contentStream.newLineAtOffset(50, 50);
+                        contentStream.showText("Thank you for choosing our services.");
+                        contentStream.newLineAtOffset(0, -15); // Move cursor down
+                        contentStream.showText("For inquiries, contact +212 547 478 478 or email healthcenter@gmail.com.");
+                        contentStream.endText();
+                    }
+
+                    document.save(pdfPath);
+                    System.out.println("Invoice generated at: " + pdfPath);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+                // Redirect back to the payInvoice page
                 response.sendRedirect(request.getContextPath() + "/payInvoice.do");
             } else {
                 request.setAttribute("errorMessage", "Invalid card details. Please try again.");
@@ -753,41 +839,54 @@ public class ControleurServlet extends HttpServlet {
     private void handleUpdateConsultationStatus(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int consultationId = Integer.parseInt(request.getParameter("id"));
         String newStatus = request.getParameter("status");
-        String appointmentDate = request.getParameter("appointmentDate"); // Capture date input
-        String appointmentTime = request.getParameter("appointmentTime"); // Capture time input
+        String appointmentDate = request.getParameter("appointmentDate");
+        String appointmentTime = request.getParameter("appointmentTime");
 
+        // Validation basique des entrées
         if (appointmentDate == null || appointmentTime == null || appointmentDate.isEmpty() || appointmentTime.isEmpty()) {
             request.setAttribute("errorMessage", "Appointment date and time must be provided.");
             request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
             return;
         }
 
-        String fullAppointmentDateTime = appointmentDate + " " + appointmentTime;
+        // Validation de la date
+        try {
+            LocalDateTime selectedDateTime = LocalDateTime.parse(appointmentDate + "T" + appointmentTime);
+            LocalDateTime now = LocalDateTime.now();
 
-        ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
-        if (consultationDao.isAppointmentTaken(consultationId, fullAppointmentDateTime)) {
-            request.setAttribute("errorMessage", "This date and time are already assigned to another consultation.");
-            request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
-            return;
-        }
-
-        boolean isUpdated = consultationDao.updateConsultationStatusWithDate(consultationId, newStatus, fullAppointmentDateTime);
-
-        if (isUpdated) {
-            updateNaStatusCount(request); // Update the count after status change
-
-            // Update the new consultation count for the patient only if the status is "Validé" or "Non validé"
-            if ("Valide".equals(newStatus) || "Non valide".equals(newStatus)) {
-                int patientId = consultationDao.getConsultationRequestById(consultationId).getPatientId();
-                updateNewConsultationCountForPatient(request, patientId); // Update the new consultation count for the patient
+            if (selectedDateTime.isBefore(now)) {
+                request.setAttribute("errorMessage", "Cannot set appointment date in the past.");
+                request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+                return;
             }
 
-            // Update the unpaid invoices count
-            updateUnpaidInvoicesCount(request);
+            String fullAppointmentDateTime = appointmentDate + " " + appointmentTime;
 
-            response.sendRedirect("manageConsultations.do");
-        } else {
-            request.setAttribute("errorMessage", "Failed to update consultation status.");
+            ConsultationRequestDaoImpl consultationDao = new ConsultationRequestDaoImpl();
+            if (consultationDao.isAppointmentTaken(consultationId, fullAppointmentDateTime)) {
+                request.setAttribute("errorMessage", "This date and time are already assigned to another consultation.");
+                request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+                return;
+            }
+
+            boolean isUpdated = consultationDao.updateConsultationStatusWithDate(consultationId, newStatus, fullAppointmentDateTime);
+
+            if (isUpdated) {
+                updateNaStatusCount(request);
+
+                if ("Valide".equals(newStatus) || "Non valide".equals(newStatus)) {
+                    int patientId = consultationDao.getConsultationRequestById(consultationId).getPatientId();
+                    updateNewConsultationCountForPatient(request, patientId);
+                }
+
+                updateUnpaidInvoicesCount(request);
+                response.sendRedirect("manageConsultations.do");
+            } else {
+                request.setAttribute("errorMessage", "Failed to update consultation status.");
+                request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
+            }
+        } catch (DateTimeParseException e) {
+            request.setAttribute("errorMessage", "Invalid date or time format.");
             request.getRequestDispatcher("consultationDetails.jsp").forward(request, response);
         }
     }
