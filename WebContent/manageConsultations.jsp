@@ -134,7 +134,7 @@
                             <th class="py-2 px-4 font-medium text-sm">Patient Name</th>
                             <th class="py-2 px-4 font-medium text-sm">Service Name</th>
                             <th class="py-2 px-4 font-medium text-sm">Date Requested</th>
-                            <th class="py-2 px-4 font-medium text-sm">Rendez-vous</th>
+                            <th class="py-2 px-4 font-medium text-sm">Appointement</th>
                             <th class="py-2 px-4 font-medium text-sm">Status</th>
                             <th class="py-2 px-4 font-medium text-sm">Mutuelle</th>
                             <th class="py-2 px-4 font-medium text-sm text-center">Action</th>
@@ -159,7 +159,7 @@
                                 <td class="py-2 px-4 text-gray-800">${request.status}</td>
                                 <td class="py-2 px-4 text-gray-800">${request.mutuelle ? 'Yes' : 'No'}</td>
                                 <td class="py-2 px-4 flex justify-center gap-3">
-                                    <a href="updateConsultationStatus.do?id=${request.id}&status=Non Valide" class="btn-bg text-white px-3 py-1 rounded-md shadow-sm hover:bg-[#018a73] transition text-center">Non Valide</a>
+                                    <a href="updateConsultationStatus.do?id=${request.id}&status=Non Valide" class="btn-bg text-white px-3 py-1 rounded-md shadow-sm hover:bg-[#018a73] transition text-center">No Valide</a>
                                     <a href="viewConsultationDetails.do?id=${request.id}" class="btn-bg text-white px-3 py-1 rounded-md shadow-sm hover:bg-[#018a73] transition text-center">View Details</a>
                                 </td>
                             </tr>

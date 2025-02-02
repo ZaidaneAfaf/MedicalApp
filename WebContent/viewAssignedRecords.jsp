@@ -34,6 +34,19 @@
         body {
             background-color: #f0f0f0; /* Couleur de fond légèrement grise */
         }
+
+        .table-container {
+            overflow-x: auto; /* Allow horizontal scrolling if the table is too wide */
+        }
+
+        .table-container table {
+            width: 100%;
+            min-width: 600px; /* Ensure the table has a minimum width */
+        }
+
+        .table-container th, .table-container td {
+            white-space: nowrap; /* Prevent text from wrapping */
+        }
     </style>
 </head>
 <body class="min-h-screen flex">
@@ -73,32 +86,34 @@
         <div class="bg-white shadow-md rounded-lg p-8 w-full max-w-4xl animate-fade-in">
             <h2 class="text-2xl font-bold mb-6 text-center bg-white text-custom-blue py-2 rounded-md">Assigned Medical Records</h2>
 
-            <table class="min-w-full bg-white border border-gray-300">
-                <thead class="bg-custom-blue text-white">
-                    <tr>
-                        <th class="py-2 px-4">Patient Name</th>
-                        <th class="py-2 px-4">Treatments</th>
-                        <th class="py-2 px-4">Remarks</th>
-                        <th class="py-2 px-4">Medical History</th>
-                        <th class="py-2 px-4">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <c:forEach var="record" items="${medicalRecords}">
-                        <tr class="border-b border-gray-300">
-                            <td class="py-2 px-4">${record.patientName}</td>
-                            <td class="py-2 px-4">${record.traitements}</td>
-                            <td class="py-2 px-4">${record.remarques}</td>
-                            <td class="py-2 px-4">${record.antecedentsMedicaux}</td>
-                            <td class="py-2 px-4">
-                                <a href="${pageContext.request.contextPath}/updateMedicalRecord.do?id=${record.id}" class="bg-custom-blue text-white px-4 py-2 rounded-md shadow hover:bg-blue-700 transition-all">
-                                    Update
-                                </a>
-                            </td>
+            <div class="table-container">
+                <table class="min-w-full bg-white border border-gray-300">
+                    <thead class="bg-custom-blue text-white">
+                        <tr>
+                            <th class="py-2 px-4">Patient Name</th>
+                            <th class="py-2 px-4">Treatments</th>
+                            <th class="py-2 px-4">Remarks</th>
+                            <th class="py-2 px-4">Medical History</th>
+                            <th class="py-2 px-4">Action</th>
                         </tr>
-                    </c:forEach>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <c:forEach var="record" items="${medicalRecords}">
+                            <tr class="border-b border-gray-300">
+                                <td class="py-2 px-4">${record.patientName}</td>
+                                <td class="py-2 px-4">${record.traitements}</td>
+                                <td class="py-2 px-4">${record.remarques}</td>
+                                <td class="py-2 px-4">${record.antecedentsMedicaux}</td>
+                                <td class="py-2 px-4">
+                                    <a href="${pageContext.request.contextPath}/updateMedicalRecord.do?id=${record.id}" class="bg-custom-blue text-white px-4 py-2 rounded-md shadow hover:bg-blue-700 transition-all">
+                                        Update
+                                    </a>
+                                </td>
+                            </tr>
+                        </c:forEach>
+                    </tbody>
+                </table>
+            </div>
 
             <div class="text-center mt-4">
                 <a href="${pageContext.request.contextPath}/doctorHome.jsp" class="bg-custom-blue text-white px-4 py-2 rounded-md shadow hover:bg-blue-700 transition-all">

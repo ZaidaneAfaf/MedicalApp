@@ -146,9 +146,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="text-center mt-4">
-                    <button type="submit" class="btn-bg text-white px-4 py-2 rounded-md shadow hover:bg-blue-700">Save Prices</button>
-                </div>
+
             </form>
 
             <div class="text-center mt-4">

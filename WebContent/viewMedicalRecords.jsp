@@ -65,6 +65,19 @@
             background-color: #977D65;
             color: white;
         }
+
+        .table-container {
+            overflow-x: auto; /* Allow horizontal scrolling if the table is too wide */
+        }
+
+        .table-container table {
+            width: 100%;
+            min-width: 600px; /* Ensure the table has a minimum width */
+        }
+
+        .table-container th, .table-container td {
+            white-space: nowrap; /* Prevent text from wrapping */
+        }
     </style>
 </head>
 <body>
@@ -128,24 +141,26 @@
 
             <!-- Table des enregistrements -->
             <c:if test="${not empty medicalRecords}">
-                <table class="min-w-full bg-white border border-gray-300 rounded-lg shadow-md overflow-hidden">
-                    <thead class="table-header">
-                        <tr>
-                            <th class="py-3 px-4 text-left">Treatments</th>
-                            <th class="py-3 px-4 text-left">Remarks</th>
-                            <th class="py-3 px-4 text-left">Medical History</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <c:forEach var="record" items="${medicalRecords}">
-                            <tr class="border-b border-gray-300 hover:bg-gray-100 transition-colors">
-                                <td class="py-3 px-4">${record.traitements}</td>
-                                <td class="py-3 px-4">${record.remarques}</td>
-                                <td class="py-3 px-4">${record.antecedentsMedicaux}</td>
+                <div class="table-container">
+                    <table class="min-w-full bg-white border border-gray-300 rounded-lg shadow-md overflow-hidden">
+                        <thead class="table-header">
+                            <tr>
+                                <th class="py-3 px-4 text-left">Treatments</th>
+                                <th class="py-3 px-4 text-left">Remarks</th>
+                                <th class="py-3 px-4 text-left">Medical History</th>
                             </tr>
-                        </c:forEach>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <c:forEach var="record" items="${medicalRecords}">
+                                <tr class="border-b border-gray-300 hover:bg-gray-100 transition-colors">
+                                    <td class="py-3 px-4">${record.traitements}</td>
+                                    <td class="py-3 px-4">${record.remarques}</td>
+                                    <td class="py-3 px-4">${record.antecedentsMedicaux}</td>
+                                </tr>
+                            </c:forEach>
+                        </tbody>
+                    </table>
+                </div>
             </c:if>
             <c:if test="${empty medicalRecords}">
                 <p class="text-gray-600 text-center">No medical records found.</p>
