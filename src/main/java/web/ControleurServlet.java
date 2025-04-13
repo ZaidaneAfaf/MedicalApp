@@ -357,6 +357,7 @@ public class ControleurServlet extends HttpServlet {
     }
 
 
+
     private void handleManageAccounts(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         UserDaoImpl userDao = new UserDaoImpl();
         String type = request.getParameter("type");
@@ -826,7 +827,7 @@ public class ControleurServlet extends HttpServlet {
                 response.sendRedirect("manageAccounts.do?type=" + type); // Redirect to Manage Accounts
             } else {
                 request.setAttribute("errorMessage", "Failed to add account. Please check your inputs.");
-                request.getRequestDispatcher("addAccountForm.jsp").forward(request, response);
+                request.getRequestDispatcher("addPatient.jsp").forward(request, response);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -834,6 +835,7 @@ public class ControleurServlet extends HttpServlet {
             request.getRequestDispatcher("addAccountForm.jsp").forward(request, response);
         }
     }
+
 
 
     private void handleUpdateConsultationStatus(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
